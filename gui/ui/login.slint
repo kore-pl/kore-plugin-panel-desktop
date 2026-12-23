@@ -1,0 +1,232 @@
+import { Tokens } from "tokens.slint";
+import { BrandMark, Field, Icon, IconKind, PrimaryButton } from "components.slint";
+
+component BrandPanel inherits Rectangle {
+    background: transparent;
+    VerticalLayout {
+        alignment: center;
+        spacing: Tokens.space4;
+
+        BrandMark { size: 48px; }
+        Text {
+            text: "kore";
+            font-size: 40px;
+            font-weight: 700;
+            color: Tokens.text1;
+            horizontal-alignment: center;
+        }
+        Text {
+            text: "服务器管理面板 · 桌面端";
+            font-size: Tokens.font15;
+            color: Tokens.text2;
+            horizontal-alignment: center;
+        }
+        Rectangle {
+            width: 48px;
+            height: 1px;
+            background: Tokens.border1;
+        }
+        Text {
+            text: "原生渲染的轻量管理面板，\n为日常运维提供概览、插件、监控与日志入口。";
+            font-size: Tokens.font13;
+            color: Tokens.text3;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+            line-height-factor: 1.6;
+        }
+    }
+}
+
+export component LoginScreen inherits Rectangle {
+
+    callback login-submitted();
+
+    in-out property <string> server: "http://127.0.0.1:8787";
+    in-out property <string> username: "admin";
+    in-out property <string> password: "";
+    in-out property <string> captcha: "";
+    in-out property <string> otp: "";
+    in-out property <bool> has-error: false;
+    in-out property <string> error-text: "";
+
+    property <bool> narrow: self.width < 880px;
+
+    function attemptLogin() {
+        if (root.password == "") {
+            root.has-error = true;
+            root.error-text = "请输入口令后再登录。";
+        } else {
+            root.has-error = false;
+            root.login-submitted();
+        }
+    }
+
+    background: @linear-gradient(160deg, Tokens.bg0 0%, Tokens.bg1 100%);
+
+    HorizontalLayout {
+        alignment: center;
+        padding: root.narrow ? Tokens.space4 : 48px;
+        spacing: 64px;
+
+        if !root.narrow: BrandPanel {
+            horizontal-stretch: 1;
+            max-width: 420px;
+        }
+
+        Rectangle {
+            width: root.narrow ? root.width - Tokens.space4 * 2 : 420px;
+            height: 680px;
+            border-radius: Tokens.radiusContainer;
+            background: Tokens.bg1;
+            border-width: 1px;
+            border-color: Tokens.border2;
+            drop-shadow-color: Tokens.shadowColor;
+            drop-shadow-blur: 24px;
+            drop-shadow-offset-y: 8px;
+
+            VerticalLayout {
+                padding: 28px;
+                spacing: 14px;
+
+                if root.narrow: HorizontalLayout {
+                    spacing: Tokens.space2;
+                    height: 28px;
+                    BrandMark { size: 24px; }
+                    Text {
+                        text: "kore";
+                        font-size: 18px;
+                        font-weight: 700;
+                        color: Tokens.text1;
+                        vertical-alignment: center;
+                    }
+                }
+
+                Text {
+                    text: "登录到 kore";
+                    font-size: Tokens.font20;
+                    font-weight: 600;
+                    color: Tokens.text1;
+                }
+                Text {
+                    text: "使用服务器账号继续";
+                    font-size: Tokens.font13;
+                    color: Tokens.text2;
+                }
+
+                Field {
+                    label: "服务器地址";
+                    placeholder: "http://127.0.0.1:8787";
+                    text <=> root.server;
+                }
+                Field {
+                    label: "账号";
+                    placeholder: "admin";
+                    text <=> root.username;
+                }
+                Field {
+                    label: "口令";
+                    placeholder: "输入登录口令";
+                    password: true;
+                    text <=> root.password;
+                }
+
+                // 验证码占位：图片 + 输入。
+                VerticalLayout {
+                    spacing: 6px;
+                    Text {
+                        text: "验证码";
+                        font-size: Tokens.font12;
+                        color: Tokens.text2;
+                    }
+                    HorizontalLayout {
+                        spacing: Tokens.space2;
+                        Rectangle {
+                            width: 104px;
+                            height: 40px;
+                            border-radius: Tokens.radiusControl;
+                            border-width: 1px;
+                            border-color: Tokens.border1;
+                            background: Tokens.bg2;
+                            HorizontalLayout {
+                                alignment: center;
+                                spacing: Tokens.space1;
+                                Icon { kind: IconKind.server; size: 14px; color: Tokens.text3; }
+                                Text {
+                                    text: "验证码图片";
+                                    font-size: Tokens.font12;
+                                    color: Tokens.text3;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            height: 40px;
+                            border-radius: Tokens.radiusControl;
+                            border-width: 1px;
+                            border-color: captcha-input.has-focus ? Tokens.primary : Tokens.border1;
+                            background: Tokens.bg0;
+                            Text {
+                                x: Tokens.space3;
+                                width: parent.width - Tokens.space3 * 2;
+                                height: parent.height;
+                                text: "输入图中字符";
+                                font-size: Tokens.font14;
+                                color: Tokens.text3;
+                                vertical-alignment: center;
+                                overflow: elide;
+                                visible: captcha-input.text == "";
+                            }
+                            captcha-input := TextInput {
+                                x: Tokens.space3;
+                                y: 0;
+                                width: parent.width - Tokens.space3 * 2;
+                                height: parent.height;
+                                text <=> root.captcha;
+                                font-size: Tokens.font14;
+                                color: Tokens.text1;
+                                single-line: true;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+
+                Field {
+                    label: "二次验证码";
+                    placeholder: "6 位动态验证码（可选）";
+                    text <=> root.otp;
+                }
+
+                // 错误提示区：始终占位，避免布局跳动。
+                Rectangle {
+                    height: 20px;
+                    background: transparent;
+                    if root.has-error: HorizontalLayout {
+                        spacing: 6px;
+                        Icon { kind: IconKind.alert; size: 14px; color: Tokens.danger; }
+                        Text {
+                            text: root.error-text;
+                            font-size: Tokens.font12;
+                            color: Tokens.danger;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+                }
+
+                PrimaryButton {
+                    label: "登录";
+                    clicked => { root.attemptLogin(); }
+                }
+
+                Text {
+                    text: "kore panel 0.1.0 · 桌面端";
+                    font-size: Tokens.font12;
+                    color: Tokens.text3;
+                    horizontal-alignment: center;
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,278 @@
+import { Tokens } from "tokens.slint";
+import { BrandMark, Icon, IconKind, IconButton, MenuRow, NavItem } from "components.slint";
+import {
+    HealthPage,
+    LogsPage,
+    MonitorPage,
+    OverviewPage,
+    PluginsPage,
+    SettingsPage,
+    StorePage,
+} from "pages.slint";
+
+export struct NavEntry {
+    label: string,
+    icon: IconKind,
+}
+
+export component TopBar inherits Rectangle {
+    in property <bool> compact: false;
+    in property <string> page-title;
+    in property <string> server;
+    callback toggle-theme();
+    callback toggle-account();
+
+    height: Tokens.topbarH;
+    background: Tokens.bg0;
+
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Tokens.border2;
+    }
+
+    HorizontalLayout {
+        padding-left: Tokens.space4;
+        padding-right: Tokens.space1;
+        spacing: Tokens.space1;
+
+        Text {
+            text: root.page-title;
+            font-size: Tokens.font14;
+            font-weight: 600;
+            color: Tokens.text1;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        Rectangle { horizontal-stretch: 1; }
+
+        // 服务器地址：窄窗口只留状态点。
+        Rectangle {
+            width: root.compact ? 30px : 150px;
+            height: 26px;
+            border-radius: 13px;
+            background: Tokens.bg1;
+            border-width: 1px;
+            border-color: Tokens.border2;
+            HorizontalLayout {
+                padding-left: Tokens.space2;
+                padding-right: Tokens.space2;
+                spacing: 6px;
+                alignment: center;
+                Rectangle {
+                    width: 6px;
+                    height: 6px;
+                    border-radius: 3px;
+                    background: Tokens.success;
+                }
+                if !root.compact: Text {
+                    text: root.server;
+                    font-size: Tokens.font12;
+                    color: Tokens.text2;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    min-width: 0px;
+                }
+            }
+        }
+
+        IconButton {
+            icon: Tokens.dark ? IconKind.sun : IconKind.moon;
+            clicked => { root.toggle-theme(); }
+        }
+
+        Rectangle {
+            width: root.compact ? 36px : 116px;
+            height: 36px;
+            border-radius: Tokens.radiusControl;
+            background: account-ta.has-hover ? Tokens.bg2 : transparent;
+            animate background { duration: Tokens.motionFast; easing: ease-out; }
+
+            HorizontalLayout {
+                padding-left: 7px;
+                spacing: 6px;
+                alignment: start;
+                Rectangle {
+                    width: 22px;
+                    height: 22px;
+                    border-radius: 11px;
+                    background: Tokens.bg2;
+                    Text {
+                        text: "A";
+                        font-size: Tokens.font12;
+                        font-weight: 600;
+                        color: Tokens.text1;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+                if !root.compact: Text {
+                    text: "admin";
+                    font-size: Tokens.font12;
+                    color: Tokens.text1;
+                    vertical-alignment: center;
+                }
+                if !root.compact: Icon {
+                    kind: IconKind.chevron;
+                    size: 12px;
+                    color: Tokens.text3;
+                }
+            }
+            account-ta := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.toggle-account(); }
+            }
+        }
+    }
+}
+
+export component Sidebar inherits Rectangle {
+    in property <int> current: 0;
+    in property <bool> compact: false;
+    callback selected(int);
+
+    property <[NavEntry]> entries: [
+        { label: "概览", icon: IconKind.overview },
+        { label: "插件", icon: IconKind.plugins },
+        { label: "商店", icon: IconKind.store },
+        { label: "监控", icon: IconKind.monitor },
+        { label: "日志", icon: IconKind.logs },
+        { label: "设置", icon: IconKind.settings },
+        { label: "健康", icon: IconKind.health },
+    ];
+
+    width: compact ? 58px : 220px;
+    background: Tokens.bg1;
+
+    Rectangle {
+        x: parent.width - 1px;
+        width: 1px;
+        height: parent.height;
+        background: Tokens.border2;
+    }
+
+    VerticalLayout {
+        padding: compact ? Tokens.space1 : Tokens.space2;
+        spacing: 2px;
+
+        Rectangle {
+            height: 44px;
+            HorizontalLayout {
+                padding-left: compact ? 0px : Tokens.space1;
+                alignment: compact ? center : start;
+                spacing: Tokens.space2;
+                BrandMark { size: 24px; }
+                if !root.compact: Text {
+                    text: "kore";
+                    font-size: Tokens.font16;
+                    font-weight: 700;
+                    color: Tokens.text1;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        for entry[index] in root.entries: NavItem {
+            label: entry.label;
+            icon: entry.icon;
+            active: index == root.current;
+            compact: root.compact;
+            clicked => { root.selected(index); }
+        }
+
+        Rectangle { vertical-stretch: 1; }
+
+        if root.compact: Text {
+            text: "v0";
+            font-size: Tokens.font12;
+            color: Tokens.text3;
+            horizontal-alignment: center;
+
+        }
+        if !root.compact: VerticalLayout {
+            padding: Tokens.space2;
+            spacing: 2px;
+            Text { text: "桌面面板"; font-size: Tokens.font12; color: Tokens.text2; }
+            Text { text: "v0.1.0 · panel.ui.v1"; font-size: Tokens.font12; color: Tokens.text3; }
+        }
+    }
+}
+
+export component MainShell inherits Rectangle {
+    in property <int> current: 0;
+    callback selected(int);
+    callback logout();
+
+    property <bool> compact: self.width < 680px;
+    property <bool> account-open: false;
+    property <[string]> page-titles: ["概览", "插件", "商店", "监控", "日志", "设置", "健康"];
+
+    background: Tokens.bg0;
+
+    VerticalLayout {
+        TopBar {
+            compact: root.compact;
+            page-title: root.page-titles[root.current];
+            server: "127.0.0.1:8787";
+            toggle-theme => { Tokens.dark = !Tokens.dark; }
+            toggle-account => { root.account-open = !root.account-open; }
+        }
+        HorizontalLayout {
+            Sidebar {
+                compact: root.compact;
+                current: root.current;
+                selected(index) => { root.selected(index); }
+            }
+            Rectangle {
+                horizontal-stretch: 1;
+                min-width: 0px;
+                if root.current == 0: OverviewPage { compact: root.compact; }
+                if root.current == 1: PluginsPage { compact: root.compact; }
+                if root.current == 2: StorePage { compact: root.compact; }
+                if root.current == 3: MonitorPage { compact: root.compact; }
+                if root.current == 4: LogsPage { compact: root.compact; }
+                if root.current == 5: SettingsPage { compact: root.compact; }
+                if root.current == 6: HealthPage { compact: root.compact; }
+            }
+        }
+    }
+
+    // 账户菜单：内联浮层（无原生弹出窗口，便于软件渲染取证）。
+    if root.account-open: Rectangle {
+        background: transparent;
+        TouchArea {
+            clicked => { root.account-open = false; }
+        }
+        Rectangle {
+            x: parent.width - 184px - Tokens.space2;
+            y: Tokens.topbarH + Tokens.space1;
+            width: 184px;
+            height: 88px;
+            border-radius: Tokens.radiusContainer;
+            background: Tokens.bg1;
+            border-width: 1px;
+            border-color: Tokens.border1;
+            drop-shadow-color: Tokens.shadowColor;
+            drop-shadow-blur: 16px;
+            drop-shadow-offset-y: 6px;
+            VerticalLayout {
+                padding: Tokens.space1;
+                MenuRow {
+                    label: "账户设置";
+                    clicked => {
+                        root.selected(5);
+                        root.account-open = false;
+                    }
+                }
+                MenuRow {
+                    label: "退出登录";
+                    danger: true;
+                    clicked => {
+                        root.account-open = false;
+                        root.logout();
+                    }
+                }
+            }
+        }
+    }
+}

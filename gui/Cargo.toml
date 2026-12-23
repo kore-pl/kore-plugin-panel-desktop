@@ -1,0 +1,30 @@
+[package]
+name = "kore-panel-desktop"
+version = "0.1.0"
+edition = "2021"
+description = "kore 桌面管理面板 GUI（Slint，panel.ui.v1 桌面子集）"
+license = "MIT"
+publish = false
+
+[dependencies]
+# 只启用 Wayland 后端 + 软件渲染：项目硬约束是 Wayland，不引入 X11 后端。
+slint = { version = "1.19.1", default-features = false, features = [
+    "std",
+    "backend-winit-wayland",
+    "renderer-software",
+    "compat-1-18",
+    "accessibility",
+] }
+# 仅用于 --render-frame 的无显示取证：把软件渲染缓冲编码成 PNG。
+png = "0.17"
+
+[build-dependencies]
+slint-build = "1.19.1"
+
+# 按 slint-spike 的体积达标配置（opt-level=z + LTO + panic=abort + strip）。
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

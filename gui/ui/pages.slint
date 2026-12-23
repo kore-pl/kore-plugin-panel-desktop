@@ -1,0 +1,596 @@
+import { Tokens } from "tokens.slint";
+import { GhostButton, Icon, IconKind, SkeletonLine } from "components.slint";
+import { ScrollView } from "std-widgets.slint";
+
+export enum StateKind {
+    loading,
+    empty,
+    error,
+}
+
+component PageHeader inherits VerticalLayout {
+    in property <string> title;
+    in property <string> subtitle;
+    spacing: 4px;
+    Text {
+        text: root.title;
+        font-size: Tokens.font20;
+        font-weight: 600;
+        color: Tokens.text1;
+    }
+    Text {
+        text: root.subtitle;
+        font-size: Tokens.font13;
+        color: Tokens.text2;
+        wrap: word-wrap;
+    }
+}
+
+// 页面骨架：标题 + 可滚动内容；页面本身不造业务数据。
+component PageScaffold inherits Rectangle {
+    in property <string> title;
+    in property <string> subtitle;
+    in property <bool> compact: false;
+    background: transparent;
+    ScrollView {
+        VerticalLayout {
+            padding: root.compact ? Tokens.space4 : Tokens.space6;
+            spacing: Tokens.space4;
+            alignment: start;
+            cross-axis-alignment: stretch;
+            PageHeader {
+                title: root.title;
+                subtitle: root.subtitle;
+            }
+            @children
+        }
+    }
+}
+
+component StatCard inherits Rectangle {
+    in property <string> label;
+    in property <string> value: "—";
+    in property <string> hint;
+
+    min-width: 130px;
+    preferred-width: 220px;
+    height: 92px;
+    border-radius: Tokens.radiusContainer;
+    background: Tokens.bg1;
+    border-width: 1px;
+    border-color: Tokens.border2;
+
+    VerticalLayout {
+        padding: Tokens.space4;
+        spacing: Tokens.space1;
+        Text { text: root.label; font-size: Tokens.font12; color: Tokens.text2; }
+        Text { text: root.value; font-size: Tokens.font20; font-weight: 600; color: Tokens.text1; }
+        Text {
+            text: root.hint;
+            font-size: Tokens.font12;
+            color: Tokens.text3;
+            overflow: elide;
+            min-width: 0px;
+        }
+    }
+}
+
+component StateCard inherits Rectangle {
+    in property <StateKind> kind: StateKind.loading;
+    in property <string> title;
+    in property <string> description;
+    in property <string> action-label: "";
+    callback action();
+
+    height: 168px;
+    border-radius: Tokens.radiusContainer;
+    background: Tokens.bg1;
+    border-width: 1px;
+    border-color: Tokens.border2;
+
+    VerticalLayout {
+        padding: Tokens.space6;
+        spacing: Tokens.space2;
+        alignment: center;
+
+        if root.kind == StateKind.loading: HorizontalLayout {
+            alignment: center;
+            Path {
+                width: 20px;
+                height: 20px;
+                viewbox-width: 20;
+                viewbox-height: 20;
+                commands: "M10 2 A8 8 0 0 1 18 10";
+                stroke: Tokens.primary;
+                stroke-width: 2px;
+                stroke-line-cap: round;
+            }
+        }
+        if root.kind != StateKind.loading: HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 36px;
+                height: 36px;
+                border-radius: 18px;
+                background: Tokens.bg2;
+                Icon {
+                    kind: root.kind == StateKind.error ? IconKind.alert : IconKind.check;
+                    size: 18px;
+                    color: root.kind == StateKind.error ? Tokens.danger : Tokens.text2;
+                    x: 9px;
+                    y: 9px;
+                }
+            }
+        }
+        Text {
+            text: root.title;
+            font-size: Tokens.font15;
+            font-weight: 600;
+            color: Tokens.text1;
+            horizontal-alignment: center;
+        }
+        Text {
+            text: root.description;
+            font-size: Tokens.font13;
+            color: Tokens.text2;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+        if root.action-label != "": HorizontalLayout {
+            alignment: center;
+            GhostButton {
+                label: root.action-label;
+                clicked => { root.action(); }
+            }
+        }
+    }
+}
+
+component SectionCard inherits Rectangle {
+    in property <string> title;
+    border-radius: Tokens.radiusContainer;
+    background: Tokens.bg1;
+    border-width: 1px;
+    border-color: Tokens.border2;
+
+    VerticalLayout {
+        padding: Tokens.space4;
+        spacing: Tokens.space3;
+        Text {
+            text: root.title;
+            font-size: Tokens.font13;
+            font-weight: 600;
+            color: Tokens.text2;
+        }
+        @children
+    }
+}
+
+component SearchField inherits Rectangle {
+    in-out property <string> text;
+    in property <string> placeholder: "搜索";
+
+    height: 32px;
+    border-radius: Tokens.radiusControl;
+    border-width: 1px;
+    border-color: input.has-focus ? Tokens.primary : Tokens.border1;
+    background: Tokens.bg0;
+
+    // TextInput 没有 placeholder 属性：空文本时叠加提示文字（与输入框左缘对齐）。
+    Text {
+        x: Tokens.space2 + 14px + Tokens.space1;
+        width: parent.width - Tokens.space2 * 2 - 14px - Tokens.space1;
+        height: parent.height;
+        text: root.placeholder;
+        font-size: Tokens.font13;
+        color: Tokens.text3;
+        vertical-alignment: center;
+        overflow: elide;
+        visible: input.text == "";
+    }
+    HorizontalLayout {
+        padding-left: Tokens.space2;
+        padding-right: Tokens.space2;
+        spacing: Tokens.space1;
+        Icon { kind: IconKind.search; size: 14px; color: Tokens.text3; }
+        input := TextInput {
+            horizontal-stretch: 1;
+            height: parent.height;
+            text <=> root.text;
+            font-size: Tokens.font13;
+            color: Tokens.text1;
+            single-line: true;
+            vertical-alignment: center;
+        }
+    }
+}
+
+component Chip inherits Rectangle {
+    in property <string> label;
+    in property <bool> active: false;
+
+    width: 56px;
+    height: 26px;
+    border-radius: 13px;
+    background: root.active ? Tokens.bg2 : transparent;
+    border-width: 1px;
+    border-color: root.active ? Tokens.border1 : transparent;
+    Text {
+        text: root.label;
+        font-size: Tokens.font12;
+        color: root.active ? Tokens.text1 : Tokens.text2;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+component ProgressTrack inherits Rectangle {
+    in property <float> value: 0;
+    height: 4px;
+    border-radius: 2px;
+    background: Tokens.bg2;
+    Rectangle {
+        width: parent.width * root.value;
+        height: parent.height;
+        border-radius: 2px;
+        background: Tokens.primary;
+    }
+}
+
+component MetricCard inherits Rectangle {
+    in property <string> label;
+    in property <string> unit;
+
+    min-width: 130px;
+    preferred-width: 200px;
+    height: 96px;
+    border-radius: Tokens.radiusContainer;
+    background: Tokens.bg1;
+    border-width: 1px;
+    border-color: Tokens.border2;
+
+    VerticalLayout {
+        padding: Tokens.space4;
+        spacing: Tokens.space2;
+        Text { text: root.label; font-size: Tokens.font12; color: Tokens.text2; }
+        HorizontalLayout {
+            spacing: Tokens.space1;
+            Text { text: "—"; font-size: Tokens.font20; font-weight: 600; color: Tokens.text1; }
+            Text { text: root.unit; font-size: Tokens.font12; color: Tokens.text3; vertical-alignment: bottom; }
+        }
+        ProgressTrack { value: 0; }
+    }
+}
+
+component StatsGrid inherits Rectangle {
+    in property <bool> wide: false;
+    height: wide ? 92px : 196px;
+
+    if wide: HorizontalLayout {
+        spacing: Tokens.space3;
+        StatCard { horizontal-stretch: 1; label: "运行状态"; value: "—"; hint: "等待连接服务器"; }
+        StatCard { horizontal-stretch: 1; label: "已装插件"; value: "—"; hint: "等待连接服务器"; }
+        StatCard { horizontal-stretch: 1; label: "常驻内存"; value: "—"; hint: "等待连接服务器"; }
+        StatCard { horizontal-stretch: 1; label: "待处理告警"; value: "—"; hint: "等待连接服务器"; }
+    }
+    if !wide: VerticalLayout {
+        spacing: Tokens.space3;
+        HorizontalLayout {
+            spacing: Tokens.space3;
+            StatCard { horizontal-stretch: 1; label: "运行状态"; value: "—"; hint: "等待连接服务器"; }
+            StatCard { horizontal-stretch: 1; label: "已装插件"; value: "—"; hint: "等待连接服务器"; }
+        }
+        HorizontalLayout {
+            spacing: Tokens.space3;
+            StatCard { horizontal-stretch: 1; label: "常驻内存"; value: "—"; hint: "等待连接服务器"; }
+            StatCard { horizontal-stretch: 1; label: "待处理告警"; value: "—"; hint: "等待连接服务器"; }
+        }
+    }
+}
+
+component MetricsGrid inherits Rectangle {
+    in property <bool> wide: false;
+    height: wide ? 96px : 204px;
+
+    if wide: HorizontalLayout {
+        spacing: Tokens.space3;
+        MetricCard { horizontal-stretch: 1; label: "CPU"; unit: "占用率"; }
+        MetricCard { horizontal-stretch: 1; label: "内存"; unit: "已用 / 总量"; }
+        MetricCard { horizontal-stretch: 1; label: "磁盘"; unit: "已用 / 总量"; }
+        MetricCard { horizontal-stretch: 1; label: "网络"; unit: "入 / 出"; }
+    }
+    if !wide: VerticalLayout {
+        spacing: Tokens.space3;
+        HorizontalLayout {
+            spacing: Tokens.space3;
+            MetricCard { horizontal-stretch: 1; label: "CPU"; unit: "占用率"; }
+            MetricCard { horizontal-stretch: 1; label: "内存"; unit: "已用 / 总量"; }
+        }
+        HorizontalLayout {
+            spacing: Tokens.space3;
+            MetricCard { horizontal-stretch: 1; label: "磁盘"; unit: "已用 / 总量"; }
+            MetricCard { horizontal-stretch: 1; label: "网络"; unit: "入 / 出"; }
+        }
+    }
+}
+
+component StoreSkeleton inherits Rectangle {
+    border-radius: Tokens.radiusContainer;
+    background: Tokens.bg1;
+    border-width: 1px;
+    border-color: Tokens.border2;
+    VerticalLayout {
+        padding: Tokens.space4;
+        spacing: Tokens.space2;
+        HorizontalLayout {
+            spacing: Tokens.space2;
+            Rectangle {
+                width: 28px;
+                height: 28px;
+                border-radius: Tokens.radiusControl;
+                background: Tokens.bg2;
+            }
+            SkeletonLine { width: 90px; }
+        }
+        SkeletonLine { width: 70%; }
+        SkeletonLine { width: 45%; }
+    }
+}
+
+component StoreGrid inherits Rectangle {
+    in property <bool> wide: false;
+    height: wide ? 120px : 384px;
+
+    if wide: HorizontalLayout {
+        spacing: Tokens.space3;
+        StoreSkeleton { width: (parent.width - Tokens.space3 * 2) / 3; }
+        StoreSkeleton { width: (parent.width - Tokens.space3 * 2) / 3; }
+        StoreSkeleton { width: (parent.width - Tokens.space3 * 2) / 3; }
+    }
+    if !wide: VerticalLayout {
+        spacing: Tokens.space3;
+        StoreSkeleton {}
+        StoreSkeleton {}
+        StoreSkeleton {}
+    }
+}
+
+component HealthRow inherits Rectangle {
+    in property <string> label;
+    in property <string> status;
+
+    height: 44px;
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Tokens.border2;
+    }
+    HorizontalLayout {
+        spacing: Tokens.space2;
+        Text {
+            text: root.label;
+            font-size: Tokens.font13;
+            color: Tokens.text1;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+        Text {
+            text: root.status;
+            font-size: Tokens.font12;
+            color: Tokens.text3;
+            vertical-alignment: center;
+        }
+        Text {
+            text: "—";
+            font-size: Tokens.font12;
+            color: Tokens.text3;
+            vertical-alignment: center;
+        }
+    }
+}
+
+component ThemeOption inherits Rectangle {
+    in property <string> label;
+    in property <bool> active: false;
+    callback clicked();
+
+    width: 64px;
+    height: 32px;
+    border-radius: Tokens.radiusControl;
+    background: root.active ? Tokens.bg0 : transparent;
+    border-width: 1px;
+    border-color: root.active ? Tokens.border1 : transparent;
+    Text {
+        text: root.label;
+        font-size: Tokens.font12;
+        color: root.active ? Tokens.text1 : Tokens.text2;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component OverviewPage inherits PageScaffold {
+    title: "概览";
+    subtitle: "系统状态、插件计数与健康摘要";
+    property <bool> wide: self.width >= 720px;
+
+    StatsGrid { wide: root.wide; }
+    StateCard {
+        kind: StateKind.loading;
+        title: "正在加载概览";
+        description: "本骨架未接 HTTP；连接服务器后从 /api/v1/system/info 与 /api/v1/plugins 读取。";
+    }
+}
+
+export component PluginsPage inherits PageScaffold {
+    title: "插件";
+    subtitle: "已安装插件、启用状态与详情";
+
+    HorizontalLayout {
+        spacing: Tokens.space2;
+        SearchField { horizontal-stretch: 1; placeholder: "搜索插件"; }
+        GhostButton { label: "刷新"; }
+    }
+    StateCard {
+        kind: StateKind.empty;
+        title: "还没有插件数据";
+        description: "连接服务器后在此查看与管理已安装插件。";
+        action-label: "刷新";
+    }
+    SectionCard {
+        title: "占位列表";
+        VerticalLayout {
+            spacing: Tokens.space3;
+            SkeletonLine { width: 60%; }
+            SkeletonLine { width: 82%; }
+            SkeletonLine { width: 45%; }
+        }
+    }
+}
+
+export component StorePage inherits PageScaffold {
+    title: "商店";
+    subtitle: "浏览、安装与升级插件";
+    property <bool> wide: self.width >= 720px;
+
+    HorizontalLayout {
+        spacing: Tokens.space2;
+        SearchField { horizontal-stretch: 1; placeholder: "搜索商店"; }
+        GhostButton { label: "刷新索引"; }
+    }
+    StateCard {
+        kind: StateKind.loading;
+        title: "正在加载商店";
+        description: "连接服务器后从 /api/v1/store/plugins 读取索引。";
+    }
+    StoreGrid { wide: root.wide; }
+}
+
+export component MonitorPage inherits PageScaffold {
+    title: "监控";
+    subtitle: "CPU、内存、磁盘与网络的只读指标";
+    property <bool> wide: self.width >= 720px;
+
+    MetricsGrid { wide: root.wide; }
+    SectionCard {
+        title: "趋势";
+        Rectangle {
+            height: 180px;
+            border-radius: Tokens.radiusControl;
+            border-width: 1px;
+            border-color: Tokens.border1;
+            background: Tokens.bg0;
+            Rectangle { y: 36px; height: 1px; background: Tokens.border2; }
+            Rectangle { y: 72px; height: 1px; background: Tokens.border2; }
+            Rectangle { y: 108px; height: 1px; background: Tokens.border2; }
+            Rectangle { y: 144px; height: 1px; background: Tokens.border2; }
+            Text {
+                text: "等待监控数据";
+                font-size: Tokens.font13;
+                color: Tokens.text3;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+    }
+}
+
+export component LogsPage inherits PageScaffold {
+    title: "日志";
+    subtitle: "运行日志与审计记录（只读、可筛选）";
+
+    HorizontalLayout {
+        spacing: Tokens.space2;
+        SearchField { horizontal-stretch: 1; placeholder: "搜索日志"; }
+        GhostButton { label: "筛选"; }
+    }
+    HorizontalLayout {
+        spacing: Tokens.space2;
+        Chip { label: "全部"; active: true; }
+        Chip { label: "信息"; }
+        Chip { label: "警告"; }
+        Chip { label: "错误"; }
+    }
+    StateCard {
+        kind: StateKind.empty;
+        title: "暂无日志";
+        description: "连接服务器后从 logs 插件拉取日志与审计记录。";
+    }
+}
+
+export component SettingsPage inherits PageScaffold {
+    title: "设置";
+    subtitle: "外观、服务器与账户";
+
+    SectionCard {
+        title: "外观";
+        HorizontalLayout {
+            spacing: Tokens.space3;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 2px;
+                Text { text: "主题"; font-size: Tokens.font14; color: Tokens.text1; }
+                Text { text: "深色 / 浅色即时切换"; font-size: Tokens.font12; color: Tokens.text2; }
+            }
+            HorizontalLayout {
+                spacing: Tokens.space1;
+                ThemeOption { label: "深色"; active: Tokens.dark; clicked => { Tokens.dark = true; } }
+                ThemeOption { label: "浅色"; active: !Tokens.dark; clicked => { Tokens.dark = false; } }
+            }
+        }
+    }
+    SectionCard {
+        title: "服务器";
+        HorizontalLayout {
+            spacing: Tokens.space2;
+            Text {
+                text: "服务器地址";
+                font-size: Tokens.font13;
+                color: Tokens.text1;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            Text {
+                text: "127.0.0.1:8787";
+                font-size: Tokens.font12;
+                color: Tokens.text3;
+                vertical-alignment: center;
+            }
+            GhostButton { label: "修改"; }
+        }
+    }
+    SectionCard {
+        title: "关于";
+        VerticalLayout {
+            spacing: Tokens.space1;
+            Text { text: "kore panel 0.1.0 · 桌面端"; font-size: Tokens.font13; color: Tokens.text1; }
+            Text { text: "UI 契约 panel.ui.v1 · Slint 1.19.1"; font-size: Tokens.font12; color: Tokens.text3; }
+        }
+    }
+}
+
+export component HealthPage inherits PageScaffold {
+    title: "健康";
+    subtitle: "系统体检与版本信息（只读）";
+
+    StateCard {
+        kind: StateKind.loading;
+        title: "正在检查系统健康";
+        description: "连接服务器后逐项检查内核、插件运行时、磁盘与证书。";
+    }
+    SectionCard {
+        title: "检查项";
+        VerticalLayout {
+            spacing: 0;
+            HealthRow { label: "内核连接"; status: "待检查"; }
+            HealthRow { label: "插件运行时"; status: "待检查"; }
+            HealthRow { label: "磁盘空间"; status: "待检查"; }
+            HealthRow { label: "证书有效期"; status: "待检查"; }
+            HealthRow { label: "版本更新"; status: "待检查"; }
+        }
+    }
+}

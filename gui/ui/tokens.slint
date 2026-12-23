@@ -1,0 +1,62 @@
+// kore 面板设计令牌（panel.ui.v1 桌面投影）
+//
+// 唯一真源：kore/spec/panel-ui/v1/tokens.json（web/src/styles/main.css 与 theme.css）。
+// 约定：颜色字面量只允许出现在本文件；其它 .slint 一律引用 Tokens.*。
+// tokens.json -> tokens.slint 的生成器尚未落地，本文件是手工同步的投影，改令牌时必须对照真源。
+
+export global Tokens {
+    // 主题：顶栏 / 设置页可切换。
+    in-out property <bool> dark: true;
+
+    // ---- color（tokens.json color.dark / color.light）----
+    out property <color> bg0: dark ? #0D1117 : #FFFFFF;
+    out property <color> bg1: dark ? #161B22 : #F6F8FA;
+    out property <color> bg2: dark ? #1C2128 : #EAEEF2;
+    out property <color> text1: dark ? #E6EDF3 : #1F2328;
+    out property <color> text2: dark ? #9DA7B3 : #59636E;
+    out property <color> text3: dark ? #7D8590 : #656D76;
+    out property <color> success: dark ? #3FB950 : #1A7F37;
+    out property <color> warning: dark ? #D29922 : #9A6700;
+    out property <color> warningBg: dark ? #2B2110 : #FFF8C5;
+    out property <color> danger: dark ? #F85149 : #CF222E;
+    out property <color> info: dark ? #58A6FF : #0969DA;
+    out property <color> primary: dark ? #58A6FF : #0969DA;
+    out property <color> border1: dark ? #30363D : #D1D9E0;
+    out property <color> border2: dark ? #21262D : #E4E8ED;
+    out property <color> overlay: dark ? rgba(13, 17, 23, 0.62) : rgba(27, 31, 36, 0.38);
+    out property <color> termMagenta: dark ? #BC8CFF : #8250DF;
+    out property <color> termCyan: dark ? #39C5CF : #0E7490;
+
+    // 派生：primary 上的前景色（深色主题 primary 是浅蓝，用深底文字）。
+    out property <color> onPrimary: dark ? #0D1117 : #FFFFFF;
+    out property <color> shadowColor: dark ? rgba(0, 0, 0, 0.4) : rgba(27, 31, 36, 0.12);
+
+    // ---- space ----
+    out property <length> space1: 4px;
+    out property <length> space2: 8px;
+    out property <length> space3: 12px;
+    out property <length> space4: 16px;
+    out property <length> space6: 24px;
+
+    // ---- fontSize ----
+    out property <length> font12: 12px;
+    out property <length> font13: 13px;
+    out property <length> font14: 14px;
+    out property <length> font15: 15px;
+    out property <length> font16: 16px;
+    out property <length> font20: 20px;
+    out property <length> font32: 32px;
+
+    // ---- radius ----
+    out property <length> radiusControl: 4px;
+    out property <length> radiusContainer: 6px;
+
+    // ---- metrics ----
+    out property <length> topbarH: 48px;
+    out property <length> rowH: 32px;
+    out property <length> touch: 44px;
+
+    // ---- motion ----
+    out property <duration> motionFast: 150ms;
+    out property <duration> motionMeter: 200ms;
+}

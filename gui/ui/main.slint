@@ -1,0 +1,34 @@
+import { Tokens } from "tokens.slint";
+import { LoginScreen } from "login.slint";
+import { MainShell } from "shell.slint";
+
+export component AppWindow inherits Window {
+
+    // 由 Rust 侧在 --render-frame 模式设置；正常运行时由登录屏切换。
+    in-out property <bool> logged-in: false;
+    in-out property <int> current-page: 0;
+    // 主题别名：供渲染取证切换深浅色，与 Tokens.dark 双向同步。
+    in-out property <bool> dark-mode <=> Tokens.dark;
+
+    title: "kore 桌面面板";
+    preferred-width: 1180px;
+    preferred-height: 760px;
+    min-width: 390px;
+    min-height: 720px;
+    background: Tokens.bg0;
+    default-font-size: Tokens.font14;
+
+    Rectangle {
+        width: parent.width;
+        height: parent.height;
+
+        if !root.logged-in: LoginScreen {
+            login-submitted => { root.logged-in = true; }
+        }
+        if root.logged-in: MainShell {
+            current: root.current-page;
+            selected(index) => { root.current-page = index; }
+            logout => { root.logged-in = false; }
+        }
+    }
+}
