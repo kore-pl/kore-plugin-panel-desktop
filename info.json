@@ -1,0 +1,36 @@
+{
+  "id": "panel-desktop",
+  "name": "桌面管理面板",
+  "version": "0.1.0",
+  "protocol": "kore.plugin.v1",
+  "requires_kore": ">=0.1.20 <0.2.0",
+  "lifecycle": "lazy",
+  "idle_timeout_s": 300,
+  "depth_level": "production",
+  "entry": "bin/panel-desktop",
+  "capabilities": [
+    "panel-desktop:ui"
+  ],
+  "triggers": [
+    "invoke:manifest",
+    "invoke:tokens",
+    "invoke:messages",
+    "invoke:config.get",
+    "invoke:config.set",
+    "invoke:health",
+    "invoke:client.info"
+  ],
+  "resources": {
+    "memory_mb": 12,
+    "cpu_quota": "10%",
+    "pids_max": 32
+  },
+  "depends_on": [],
+  "conflicts": [],
+  "scenario_tags": [
+    "ops"
+  ],
+  "size_bytes": 0,
+  "requires_root": false,
+  "store_visibility": "public"
+}

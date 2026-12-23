@@ -1,0 +1,9 @@
+{
+  "id": "panel-desktop",
+  "version": "0.1.0",
+  "protocol": "kore.plugin.v1",
+  "requires_kore": ">=0.1.20 <0.2.0",
+  "capabilities": [
+    "panel-desktop:ui"
+  ]
+}

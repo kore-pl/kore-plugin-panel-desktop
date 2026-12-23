@@ -1,0 +1,2545 @@
+{
+  "contract": "panel.ui.v1",
+  "kind": "ia",
+  "capabilityLevels": {
+    "read": "只读即可完成页面主流程（仅 GET 或只读插件方法）。",
+    "write": "主流程含写操作，需要普通会话写权限与 CSRF 双提交。",
+    "root": "主流程需要宿主 root 授权（root-action + confirm-token）。"
+  },
+  "hubs": [
+    {
+      "id": "dashboard",
+      "order": 1,
+      "titleKey": "nav.dashboard",
+      "titleFallback": "概览",
+      "tabs": [
+        {
+          "id": "dashboard",
+          "titleKey": "nav.dashboard",
+          "titleFallback": "概览"
+        }
+      ]
+    },
+    {
+      "id": "sites",
+      "order": 2,
+      "titleKey": "nav.sites",
+      "titleFallback": "网站",
+      "tabs": [
+        {
+          "id": "sites",
+          "titleKey": "nav.sites",
+          "titleFallback": "网站"
+        },
+        {
+          "id": "runtimes",
+          "titleKey": "nav.runtimes",
+          "titleFallback": "运行环境"
+        },
+        {
+          "id": "appdeploy",
+          "titleKey": "nav.appdeploy",
+          "titleFallback": "部署应用"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "order": 3,
+      "titleKey": "nav.db",
+      "titleFallback": "数据库",
+      "tabs": [
+        {
+          "id": "db",
+          "titleKey": "nav.db",
+          "titleFallback": "数据库"
+        },
+        {
+          "id": "redis",
+          "titleKey": "nav.redis",
+          "titleFallback": "Redis"
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "order": 4,
+      "titleKey": "nav.files",
+      "titleFallback": "文件",
+      "tabs": [
+        {
+          "id": "files",
+          "titleKey": "nav.files",
+          "titleFallback": "文件管理"
+        },
+        {
+          "id": "backup",
+          "titleKey": "nav.backup",
+          "titleFallback": "备份"
+        }
+      ]
+    },
+    {
+      "id": "store",
+      "order": 5,
+      "titleKey": "nav.store",
+      "titleFallback": "软件商店",
+      "tabs": [
+        {
+          "id": "store",
+          "titleKey": "nav.store",
+          "titleFallback": "应用商店"
+        },
+        {
+          "id": "plugins",
+          "titleKey": "nav.store.plugins",
+          "titleFallback": "插件管理"
+        }
+      ]
+    },
+    {
+      "id": "monitor",
+      "order": 6,
+      "titleKey": "nav.monitor",
+      "titleFallback": "监控",
+      "tabs": [
+        {
+          "id": "monitor",
+          "titleKey": "nav.monitor",
+          "titleFallback": "监控"
+        },
+        {
+          "id": "logs",
+          "titleKey": "nav.logs",
+          "titleFallback": "日志"
+        },
+        {
+          "id": "process",
+          "titleKey": "nav.process",
+          "titleFallback": "进程"
+        },
+        {
+          "id": "service",
+          "titleKey": "nav.service",
+          "titleFallback": "服务管理"
+        },
+        {
+          "id": "alert",
+          "titleKey": "nav.alert",
+          "titleFallback": "告警"
+        }
+      ]
+    },
+    {
+      "id": "tasks",
+      "order": 7,
+      "titleKey": "nav.tasks",
+      "titleFallback": "计划任务",
+      "tabs": [
+        {
+          "id": "tasks",
+          "titleKey": "nav.tasks",
+          "titleFallback": "计划任务"
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "order": 8,
+      "titleKey": "nav.security",
+      "titleFallback": "安全",
+      "tabs": [
+        {
+          "id": "network",
+          "titleKey": "nav.networkBoundary",
+          "titleFallback": "网络边界"
+        },
+        {
+          "id": "ssl",
+          "titleKey": "nav.ssl",
+          "titleFallback": "证书"
+        },
+        {
+          "id": "integrity",
+          "titleKey": "nav.integrity",
+          "titleFallback": "完整性"
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "order": 9,
+      "titleKey": "nav.terminal",
+      "titleFallback": "终端",
+      "tabs": [
+        {
+          "id": "terminal",
+          "titleKey": "nav.terminal",
+          "titleFallback": "终端"
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "order": 10,
+      "titleKey": "nav.settings",
+      "titleFallback": "设置",
+      "tabs": [
+        {
+          "id": "settings",
+          "titleKey": "nav.settings",
+          "titleFallback": "设置"
+        },
+        {
+          "id": "sysconfig",
+          "titleKey": "nav.sysconfig",
+          "titleFallback": "系统设置"
+        },
+        {
+          "id": "user-center",
+          "titleKey": "nav.userCenter",
+          "titleFallback": "账户中心"
+        },
+        {
+          "id": "governance",
+          "titleKey": "nav.governance",
+          "titleFallback": "配置治理"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": "dashboard",
+      "order": 1,
+      "hub": "dashboard",
+      "tab": "dashboard",
+      "section": null,
+      "titleKey": "nav.dashboard",
+      "titleFallback": "概览",
+      "legacySub": null,
+      "minCapability": "read",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/monitor/monitor.system",
+          "kind": "invoke",
+          "plugin": "monitor",
+          "pluginCandidates": [],
+          "methods": [
+            "system"
+          ],
+          "source": "web/src/views/dashboard/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/system/info",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/dashboard/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/system/metrics",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/dashboard/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/dashboard/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/scheduler/tasks",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/dashboard/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/alerts?limit=20",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/dashboard/"
+        }
+      ]
+    },
+    {
+      "id": "sites",
+      "order": 2,
+      "hub": "sites",
+      "tab": "sites",
+      "section": "sites",
+      "titleKey": "nav.sites",
+      "titleFallback": "网站",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/site/site.write",
+          "kind": "invoke",
+          "plugin": "site",
+          "pluginCandidates": [],
+          "methods": [
+            "write"
+          ],
+          "source": "web/src/views/sites/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/ssl/ssl.list",
+          "kind": "invoke",
+          "plugin": "ssl",
+          "pluginCandidates": [],
+          "methods": [
+            "list"
+          ],
+          "source": "web/src/views/sites/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/sites/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/store/install",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/sites/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/store/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/sites/"
+        }
+      ]
+    },
+    {
+      "id": "batch",
+      "order": 3,
+      "hub": "sites",
+      "tab": "sites",
+      "section": "batch",
+      "titleKey": "nav.batch",
+      "titleFallback": "批量操作",
+      "legacySub": "batch",
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/{plugin}/{plugin}.enable",
+          "kind": "invoke",
+          "plugin": null,
+          "pluginCandidates": [
+            "site"
+          ],
+          "methods": [
+            "enable"
+          ],
+          "source": "web/src/views/batch/api.ts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/batch/"
+        }
+      ],
+      "notes": "跨插件批量调用；已知动作为 site.enable，其余方法按所选插件的方法表。"
+    },
+    {
+      "id": "runtimes",
+      "order": 4,
+      "hub": "sites",
+      "tab": "runtimes",
+      "section": null,
+      "titleKey": "nav.runtimes",
+      "titleFallback": "运行环境",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/{plugin}/{plugin}.{method}",
+          "kind": "invoke",
+          "plugin": null,
+          "pluginCandidates": [
+            "runtime-node",
+            "runtime-php",
+            "runtime-python"
+          ],
+          "methods": [
+            "versions",
+            "info",
+            "use",
+            "doctor",
+            "ext.install",
+            "ext.list",
+            "ext.remove",
+            "guard.add",
+            "guard.list",
+            "guard.logs",
+            "pip.install",
+            "pip.list",
+            "projects",
+            "venv.create",
+            "venv.list"
+          ],
+          "source": "web/src/views/runtimes/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/runtimes/"
+        }
+      ]
+    },
+    {
+      "id": "appdeploy",
+      "order": 5,
+      "hub": "sites",
+      "tab": "appdeploy",
+      "section": "appdeploy",
+      "titleKey": "nav.appdeploy",
+      "titleFallback": "应用部署",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/app-deploy/app-deploy.{method}",
+          "kind": "invoke",
+          "plugin": "app-deploy",
+          "pluginCandidates": [],
+          "methods": [
+            "deploy",
+            "deployFromArtifact",
+            "jobs",
+            "list",
+            "logs",
+            "remove",
+            "templates",
+            "upgrade",
+            "upload"
+          ],
+          "source": "web/src/views/appdeploy/api.ts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/appdeploy/api.ts"
+        }
+      ]
+    },
+    {
+      "id": "container",
+      "order": 6,
+      "hub": "sites",
+      "tab": "appdeploy",
+      "section": "container",
+      "titleKey": "nav.container",
+      "titleFallback": "容器",
+      "legacySub": "container",
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/container/container.{method}",
+          "kind": "invoke",
+          "plugin": "container",
+          "pluginCandidates": [],
+          "methods": [
+            "engine",
+            "engine.install",
+            "engine.upgrade",
+            "exec",
+            "health",
+            "images",
+            "inspect",
+            "list",
+            "logs",
+            "pull",
+            "rmi",
+            "start",
+            "stats",
+            "update"
+          ],
+          "source": "web/src/views/container/api.ts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/container/api.ts"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "order": 7,
+      "hub": "db",
+      "tab": "db",
+      "section": "db",
+      "titleKey": "nav.db",
+      "titleFallback": "数据库",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/{plugin}/{plugin}.{method}",
+          "kind": "invoke",
+          "plugin": null,
+          "pluginCandidates": [
+            "db-mysql",
+            "db-postgres"
+          ],
+          "methods": [
+            "config.get",
+            "config.set",
+            "databases",
+            "describeTable",
+            "indexes",
+            "instances",
+            "query",
+            "slowlog",
+            "status",
+            "tables"
+          ],
+          "source": "web/src/views/db/api.ts"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/discover/discover.services",
+          "kind": "invoke",
+          "plugin": "discover",
+          "pluginCandidates": [],
+          "methods": [
+            "services"
+          ],
+          "source": "web/src/views/db/useDb.ts"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/db-postgres/db-postgres.{method}",
+          "kind": "invoke",
+          "plugin": "db-postgres",
+          "pluginCandidates": [],
+          "methods": [
+            "backup",
+            "backupDelete",
+            "backupDownload",
+            "backupList",
+            "restore"
+          ],
+          "source": "web/src/views/db/PgBackup.tsx"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/db/api.ts"
+        }
+      ]
+    },
+    {
+      "id": "db-tables",
+      "order": 8,
+      "hub": "db",
+      "tab": "db",
+      "section": "db-tables",
+      "titleKey": "nav.dbTables",
+      "titleFallback": "表数据",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/{plugin}/{plugin}.{method}",
+          "kind": "invoke",
+          "plugin": null,
+          "pluginCandidates": [
+            "db-mysql",
+            "db-postgres"
+          ],
+          "methods": [
+            "createIndex",
+            "deleteRow",
+            "describeTable",
+            "dropIndex",
+            "indexes",
+            "instances",
+            "insertRow",
+            "tableRows",
+            "updateRow"
+          ],
+          "source": "web/src/views/db-tables/api.ts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/db-tables/api.ts"
+        }
+      ]
+    },
+    {
+      "id": "slowquery",
+      "order": 9,
+      "hub": "db",
+      "tab": "db",
+      "section": "slowquery",
+      "titleKey": "nav.slowquery",
+      "titleFallback": "慢查询分析",
+      "legacySub": "slowquery",
+      "minCapability": "read",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/{plugin}/{plugin}.{method}",
+          "kind": "invoke",
+          "plugin": null,
+          "pluginCandidates": [
+            "db-mysql",
+            "db-postgres"
+          ],
+          "methods": [
+            "instances",
+            "query",
+            "slowlog"
+          ],
+          "source": "web/src/views/slowquery/data.ts"
+        }
+      ]
+    },
+    {
+      "id": "redis",
+      "order": 10,
+      "hub": "db",
+      "tab": "redis",
+      "section": null,
+      "titleKey": "nav.redis",
+      "titleFallback": "Redis",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/redis/redis.{method}",
+          "kind": "invoke",
+          "plugin": "redis",
+          "pluginCandidates": [],
+          "methods": [
+            "bgsave",
+            "config.get",
+            "config.set",
+            "dbFlush",
+            "dbList",
+            "info",
+            "instances",
+            "keyDelete",
+            "keyInfo",
+            "keyScan",
+            "keySet",
+            "keyTtl",
+            "keyValue",
+            "memory",
+            "persistence",
+            "serverConfig.get",
+            "serverConfig.set",
+            "services",
+            "set",
+            "slowlog"
+          ],
+          "source": "web/src/views/redis/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/redis/"
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "order": 11,
+      "hub": "files",
+      "tab": "files",
+      "section": null,
+      "titleKey": "nav.files",
+      "titleFallback": "文件管理",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/file/file.{method}",
+          "kind": "invoke",
+          "plugin": "file",
+          "pluginCandidates": [],
+          "methods": [
+            "batch",
+            "chmod",
+            "compress",
+            "copy",
+            "delete",
+            "download",
+            "extract",
+            "list",
+            "mkdir",
+            "move",
+            "read",
+            "readRange",
+            "rename",
+            "search",
+            "stat",
+            "trash.list",
+            "trash.purge",
+            "trash.restore",
+            "upload",
+            "uploadChunk",
+            "uploadStatus",
+            "write",
+            "writeRange"
+          ],
+          "source": "web/src/views/files/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/files/"
+        }
+      ]
+    },
+    {
+      "id": "backup",
+      "order": 12,
+      "hub": "files",
+      "tab": "backup",
+      "section": null,
+      "titleKey": "nav.backup",
+      "titleFallback": "备份",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/backup/backup.{method}",
+          "kind": "invoke",
+          "plugin": "backup",
+          "pluginCandidates": [],
+          "methods": [
+            "config.get",
+            "config.set",
+            "create",
+            "delete",
+            "download",
+            "jobs",
+            "list",
+            "presets",
+            "restore",
+            "retention",
+            "sources.detect",
+            "stats",
+            "targets",
+            "verify",
+            "upload"
+          ],
+          "source": "web/src/views/backup/api.ts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/backup/api.ts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/scheduler/tasks",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/backup/api.ts"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/scheduler/tasks",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/backup/api.ts"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/scheduler/tasks/{id}",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/backup/api.ts"
+        }
+      ]
+    },
+    {
+      "id": "store",
+      "order": 13,
+      "hub": "store",
+      "tab": "store",
+      "section": null,
+      "titleKey": "nav.store",
+      "titleFallback": "应用商店",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/store/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/store/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/store/presets",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/store/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/store/install",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/store/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/store/refresh",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/store/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/store/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/events",
+          "kind": "sse",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/store/"
+        }
+      ]
+    },
+    {
+      "id": "plugins",
+      "order": 14,
+      "hub": "store",
+      "tab": "plugins",
+      "section": null,
+      "titleKey": "nav.store.plugins",
+      "titleFallback": "插件管理",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/plugins/data.ts"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/plugins/{id}/enable",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/plugins/data.ts"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/plugins/{id}/disable",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/plugins/data.ts"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/plugins/{id}",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/plugins/data.ts"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/store/install",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/plugins/data.ts"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/store/refresh",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/plugins/data.ts"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/{plugin}/{plugin}.{method}",
+          "kind": "invoke",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [
+            "config.get",
+            "config.set",
+            "ping"
+          ],
+          "source": "web/src/views/plugins/"
+        }
+      ],
+      "notes": "插件配置与 ping 以目标插件 id 为路径段，方法为 <id>.config.get / <id>.config.set / <id>.ping。"
+    },
+    {
+      "id": "monitor",
+      "order": 15,
+      "hub": "monitor",
+      "tab": "monitor",
+      "section": "monitor",
+      "titleKey": "nav.monitor",
+      "titleFallback": "监控",
+      "legacySub": null,
+      "minCapability": "read",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/monitor/monitor.{method}",
+          "kind": "invoke",
+          "plugin": "monitor",
+          "pluginCandidates": [],
+          "methods": [
+            "alertAck",
+            "alertEventList",
+            "alertRuleDelete",
+            "alertRuleList",
+            "alertRuleSet",
+            "config.get",
+            "config.set",
+            "notifyChannelList",
+            "notifyChannelSet",
+            "notifyTest",
+            "processes",
+            "retentionGet",
+            "retentionSet",
+            "system",
+            "temperature"
+          ],
+          "source": "web/src/views/monitor/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/alerts",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/monitor/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/system/metrics",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/monitor/"
+        }
+      ]
+    },
+    {
+      "id": "health",
+      "order": 16,
+      "hub": "monitor",
+      "tab": "monitor",
+      "section": "health",
+      "titleKey": "nav.health",
+      "titleFallback": "系统体检",
+      "legacySub": "health",
+      "minCapability": "read",
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/alerts?limit=500",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/health/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/health/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/scheduler/tasks",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/health/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/system/info",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/health/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/system/metrics",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/health/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/system/upgrade",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/health/"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "order": 17,
+      "hub": "monitor",
+      "tab": "monitor",
+      "section": "report",
+      "titleKey": "nav.report",
+      "titleFallback": "运行报告",
+      "legacySub": "report",
+      "minCapability": "read",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/backup/backup.jobs",
+          "kind": "invoke",
+          "plugin": "backup",
+          "pluginCandidates": [],
+          "methods": [
+            "jobs"
+          ],
+          "source": "web/src/views/report/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/monitor/monitor.system",
+          "kind": "invoke",
+          "plugin": "monitor",
+          "pluginCandidates": [],
+          "methods": [
+            "system"
+          ],
+          "source": "web/src/views/report/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/alerts?limit=500",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/report/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/audit?since={iso}&limit=1000&order=desc",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/report/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/report/"
+        }
+      ]
+    },
+    {
+      "id": "topology",
+      "order": 18,
+      "hub": "monitor",
+      "tab": "monitor",
+      "section": "topology",
+      "titleKey": "nav.topology",
+      "titleFallback": "服务拓扑",
+      "legacySub": "topology",
+      "minCapability": "read",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/container/container.list",
+          "kind": "invoke",
+          "plugin": "container",
+          "pluginCandidates": [],
+          "methods": [
+            "list"
+          ],
+          "source": "web/src/views/topology/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/discover/discover.ports",
+          "kind": "invoke",
+          "plugin": "discover",
+          "pluginCandidates": [],
+          "methods": [
+            "ports"
+          ],
+          "source": "web/src/views/topology/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/site/site.list",
+          "kind": "invoke",
+          "plugin": "site",
+          "pluginCandidates": [],
+          "methods": [
+            "list"
+          ],
+          "source": "web/src/views/topology/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/topology/"
+        }
+      ]
+    },
+    {
+      "id": "disk-analysis",
+      "order": 19,
+      "hub": "monitor",
+      "tab": "monitor",
+      "section": "disk-analysis",
+      "titleKey": "nav.diskAnalysis",
+      "titleFallback": "磁盘分析",
+      "legacySub": "disk-analysis",
+      "minCapability": "read",
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/system/disk-usage",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/disk-analysis/"
+        }
+      ]
+    },
+    {
+      "id": "logs",
+      "order": 20,
+      "hub": "monitor",
+      "tab": "logs",
+      "section": null,
+      "titleKey": "nav.logs",
+      "titleFallback": "日志",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/logs/logs.{method}",
+          "kind": "invoke",
+          "plugin": "logs",
+          "pluginCandidates": [],
+          "methods": [
+            "aggregate",
+            "clean",
+            "clean.restore",
+            "config.get",
+            "config.set",
+            "download",
+            "follow",
+            "maintain",
+            "retention.get",
+            "retention.set",
+            "rotate",
+            "search",
+            "sources",
+            "stats",
+            "tail",
+            "usage"
+          ],
+          "source": "web/src/views/logs/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/logs/"
+        }
+      ]
+    },
+    {
+      "id": "process",
+      "order": 21,
+      "hub": "monitor",
+      "tab": "process",
+      "section": null,
+      "titleKey": "nav.process",
+      "titleFallback": "进程",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/process/process.{method}",
+          "kind": "invoke",
+          "plugin": "process",
+          "pluginCandidates": [],
+          "methods": [
+            "detail",
+            "history",
+            "kill",
+            "list",
+            "ports",
+            "renice",
+            "tree",
+            "trend",
+            "watchdog.suggest"
+          ],
+          "source": "web/src/views/process/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/process/"
+        }
+      ]
+    },
+    {
+      "id": "service",
+      "order": 22,
+      "hub": "monitor",
+      "tab": "service",
+      "section": null,
+      "titleKey": "nav.service",
+      "titleFallback": "服务管理",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/service/service.{method}",
+          "kind": "invoke",
+          "plugin": "service",
+          "pluginCandidates": [],
+          "methods": [
+            "config.get",
+            "environment",
+            "list",
+            "logs",
+            "protected",
+            "startup.list",
+            "status"
+          ],
+          "source": "web/src/views/service/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/service/"
+        }
+      ]
+    },
+    {
+      "id": "alert-rules",
+      "order": 23,
+      "hub": "monitor",
+      "tab": "alert",
+      "section": "alert-rules",
+      "titleKey": "nav.alertRules",
+      "titleFallback": "告警规则",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/alerts?limit=8",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/alert-rules/RecentAlerts.tsx"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/alerts",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/alert-rules/index.tsx"
+        }
+      ]
+    },
+    {
+      "id": "fault-drill",
+      "order": 24,
+      "hub": "monitor",
+      "tab": "alert",
+      "section": "fault-drill",
+      "titleKey": "nav.faultdrill",
+      "titleFallback": "故障演练",
+      "legacySub": "fault-drill",
+      "minCapability": "read",
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/fault-drill/index.tsx"
+        }
+      ]
+    },
+    {
+      "id": "log-alerts",
+      "order": 25,
+      "hub": "monitor",
+      "tab": "alert",
+      "section": "log-alerts",
+      "titleKey": "nav.logAlerts",
+      "titleFallback": "日志告警",
+      "legacySub": "log-alerts",
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/logs/logs.{method}",
+          "kind": "invoke",
+          "plugin": "logs",
+          "pluginCandidates": [],
+          "methods": [
+            "sources",
+            "tail"
+          ],
+          "source": "web/src/views/log-alerts/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/log-alerts",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/log-alerts/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/log-alerts",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/log-alerts/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/log-alerts/scan",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/log-alerts/"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/log-alerts/{id}",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/log-alerts/"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/log-alerts/{id}",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/log-alerts/"
+        }
+      ]
+    },
+    {
+      "id": "tasks",
+      "order": 26,
+      "hub": "tasks",
+      "tab": "tasks",
+      "section": "tasks",
+      "titleKey": "nav.tasks",
+      "titleFallback": "计划任务",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/cron/cron.{method}",
+          "kind": "invoke",
+          "plugin": "cron",
+          "pluginCandidates": [],
+          "methods": [
+            "add",
+            "batch",
+            "cron",
+            "disable",
+            "enable",
+            "list",
+            "logs",
+            "migrate",
+            "remove",
+            "replace",
+            "run",
+            "runlog",
+            "templates"
+          ],
+          "source": "web/src/views/tasks/api.ts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/scheduler/tasks",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/tasks/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/scheduler/tasks",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/tasks/"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/scheduler/tasks/{id}",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/tasks/"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/scheduler/tasks/{id}",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/tasks/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/scheduler/tasks/{id}/run",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/tasks/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/scheduler/tasks/{id}/runs",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/tasks/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/tasks/"
+        }
+      ]
+    },
+    {
+      "id": "calendar",
+      "order": 27,
+      "hub": "tasks",
+      "tab": "tasks",
+      "section": "calendar",
+      "titleKey": "nav.calendar",
+      "titleFallback": "运维日历",
+      "legacySub": "calendar",
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/cron/cron.list",
+          "kind": "invoke",
+          "plugin": "cron",
+          "pluginCandidates": [],
+          "methods": [
+            "list"
+          ],
+          "source": "web/src/views/calendar/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/scheduler/tasks",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/calendar/"
+        }
+      ]
+    },
+    {
+      "id": "macros",
+      "order": 28,
+      "hub": "tasks",
+      "tab": "tasks",
+      "section": "macros",
+      "titleKey": "nav.macros",
+      "titleFallback": "操作宏",
+      "legacySub": "macros",
+      "minCapability": "write",
+      "apis": [],
+      "notes": "宏定义只存浏览器本地存储；录制在主壳视图层拦截 invoke 请求，回放时按录制步骤调用 POST /api/v1/invoke/{plugin}/{plugin}.{method}，无自有端点。"
+    },
+    {
+      "id": "firewall",
+      "order": 29,
+      "hub": "security",
+      "tab": "network",
+      "section": "firewall",
+      "titleKey": "nav.firewall",
+      "titleFallback": "防火墙",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/firewall/firewall.{method}",
+          "kind": "invoke",
+          "plugin": "firewall",
+          "pluginCandidates": [],
+          "methods": [
+            "allowPort",
+            "bruteSet",
+            "deleteRule",
+            "denyPort",
+            "disable",
+            "enable",
+            "forwardAdd",
+            "forwardDelete",
+            "forwardList",
+            "ipAllow",
+            "ipDeny",
+            "ipList",
+            "ipRemove",
+            "ipValidate",
+            "ruleTest",
+            "rules",
+            "rulesExport",
+            "rulesImport",
+            "rulesSync",
+            "status"
+          ],
+          "source": "web/src/views/firewall/api.ts"
+        }
+      ]
+    },
+    {
+      "id": "waf",
+      "order": 30,
+      "hub": "security",
+      "tab": "network",
+      "section": "waf",
+      "titleKey": "nav.waf",
+      "titleFallback": "Web 防火墙",
+      "legacySub": "waf",
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/waf/waf.{method}",
+          "kind": "invoke",
+          "plugin": "waf",
+          "pluginCandidates": [],
+          "methods": [
+            "ban",
+            "bans",
+            "config.get",
+            "config.set",
+            "l7.disable",
+            "l7.enable",
+            "l7.p1Disable",
+            "l7.p1Enable",
+            "l7.p1Status",
+            "l7.status",
+            "logs",
+            "rule.add",
+            "rule.remove",
+            "rule.toggle",
+            "rules",
+            "status",
+            "toggle",
+            "unban"
+          ],
+          "source": "web/src/views/waf/api.ts"
+        }
+      ]
+    },
+    {
+      "id": "sshguard",
+      "order": 31,
+      "hub": "security",
+      "tab": "network",
+      "section": "sshguard",
+      "titleKey": "nav.sshguard",
+      "titleFallback": "SSH 防护",
+      "legacySub": "sshguard",
+      "minCapability": "root",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/ssh-guard/ssh-guard.{method}",
+          "kind": "invoke",
+          "plugin": "ssh-guard",
+          "pluginCandidates": [],
+          "methods": [
+            "apply-hardening",
+            "attempts",
+            "ban.add",
+            "ban.list",
+            "ban.remove",
+            "config.get",
+            "config.set",
+            "rollback-hardening",
+            "status",
+            "suggest",
+            "whitelist",
+            "whitelist.add",
+            "whitelist.remove"
+          ],
+          "source": "web/src/views/sshguard/api.ts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins/{id}/root-action/{action}/confirm-token",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/sshguard/api.ts"
+        }
+      ],
+      "notes": "加固/回滚属宿主 root 动作：先取 confirm-token，再带 confirm 调插件方法。"
+    },
+    {
+      "id": "dns",
+      "order": 32,
+      "hub": "security",
+      "tab": "network",
+      "section": "dns",
+      "titleKey": "nav.dns",
+      "titleFallback": "DNS 解析",
+      "legacySub": "dns",
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/dns/dns.{method}",
+          "kind": "invoke",
+          "plugin": "dns",
+          "pluginCandidates": [],
+          "methods": [
+            "engine.upgrade",
+            "query",
+            "records",
+            "reload",
+            "status",
+            "zones"
+          ],
+          "source": "web/src/views/dns/api.ts"
+        }
+      ]
+    },
+    {
+      "id": "network",
+      "order": 33,
+      "hub": "security",
+      "tab": "network",
+      "section": "network",
+      "titleKey": "nav.network",
+      "titleFallback": "网络管理",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/network/network.{method}",
+          "kind": "invoke",
+          "plugin": "network",
+          "pluginCandidates": [],
+          "methods": [
+            "changes",
+            "dnsGet",
+            "dnsSet",
+            "ifaceList",
+            "ifaceSet",
+            "netStatus",
+            "portListen",
+            "routeAdd",
+            "routeDelete",
+            "routeList",
+            "validate"
+          ],
+          "source": "web/src/views/network/api.ts"
+        }
+      ]
+    },
+    {
+      "id": "ssl",
+      "order": 34,
+      "hub": "security",
+      "tab": "ssl",
+      "section": "ssl",
+      "titleKey": "nav.ssl",
+      "titleFallback": "证书",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/ssl/ssl.{method}",
+          "kind": "invoke",
+          "plugin": "ssl",
+          "pluginCandidates": [],
+          "methods": [
+            "acme",
+            "bind",
+            "config",
+            "deploy",
+            "expiring",
+            "https",
+            "import",
+            "list",
+            "renew",
+            "selfsign",
+            "verify"
+          ],
+          "source": "web/src/views/ssl/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/ssl/api.ts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/scheduler/tasks",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/ssl/api.ts"
+        }
+      ]
+    },
+    {
+      "id": "cert-lifecycle",
+      "order": 35,
+      "hub": "security",
+      "tab": "ssl",
+      "section": "cert-lifecycle",
+      "titleKey": "nav.certLifecycle",
+      "titleFallback": "证书看板",
+      "legacySub": "cert-lifecycle",
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/ssl/ssl.{method}",
+          "kind": "invoke",
+          "plugin": "ssl",
+          "pluginCandidates": [],
+          "methods": [
+            "list",
+            "bind.remove"
+          ],
+          "source": "web/src/views/cert-lifecycle/api.ts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/cert-lifecycle/api.ts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/scheduler/tasks",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/cert-lifecycle/api.ts"
+        }
+      ]
+    },
+    {
+      "id": "integrity",
+      "order": 36,
+      "hub": "security",
+      "tab": "integrity",
+      "section": "integrity",
+      "titleKey": "nav.integrity",
+      "titleFallback": "完整性",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/integrity/integrity.{method}",
+          "kind": "invoke",
+          "plugin": "integrity",
+          "pluginCandidates": [],
+          "methods": [
+            "baseline",
+            "baseline.list",
+            "check",
+            "restore",
+            "schedule.get",
+            "schedule.set",
+            "status",
+            "verify_file"
+          ],
+          "source": "web/src/views/integrity/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/scheduler/tasks",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/integrity/"
+        }
+      ]
+    },
+    {
+      "id": "discover",
+      "order": 37,
+      "hub": "security",
+      "tab": "integrity",
+      "section": "discover",
+      "titleKey": "nav.discover",
+      "titleFallback": "服务发现",
+      "legacySub": "discover",
+      "minCapability": "read",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/discover/discover.{method}",
+          "kind": "invoke",
+          "plugin": "discover",
+          "pluginCandidates": [],
+          "methods": [
+            "container",
+            "process"
+          ],
+          "source": "web/src/views/discover/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/discover/"
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "order": 38,
+      "hub": "terminal",
+      "tab": "terminal",
+      "section": null,
+      "titleKey": "nav.terminal",
+      "titleFallback": "终端",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/terminal/terminal.{method}",
+          "kind": "invoke",
+          "plugin": "terminal",
+          "pluginCandidates": [],
+          "methods": [
+            "attach",
+            "close",
+            "create",
+            "history",
+            "history.clear",
+            "list",
+            "read",
+            "resize",
+            "write"
+          ],
+          "source": "web/src/views/terminal/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/file/file.{method}",
+          "kind": "invoke",
+          "plugin": "file",
+          "pluginCandidates": [],
+          "methods": [
+            "download",
+            "stat",
+            "upload",
+            "uploadChunk",
+            "uploadStatus",
+            "write"
+          ],
+          "source": "web/src/views/terminal/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/plugins",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/terminal/"
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "order": 39,
+      "hub": "settings",
+      "tab": "settings",
+      "section": "settings",
+      "titleKey": "nav.settings",
+      "titleFallback": "设置",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/auth/session",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/settings/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/audit",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/settings/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/system/upgrade",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/settings/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/system/upgrade/jobs/{id}",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/settings/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/system/upgrade",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/settings/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/system/upgrade/rollback",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/settings/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/password",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/settings/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/settings/"
+        }
+      ]
+    },
+    {
+      "id": "webhook",
+      "order": 40,
+      "hub": "settings",
+      "tab": "settings",
+      "section": "webhook",
+      "titleKey": "nav.webhook",
+      "titleFallback": "通知通道",
+      "legacySub": "webhook",
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/webhook",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/webhook/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/webhook",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/webhook/"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/webhook/{id}",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/webhook/"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/webhook/{id}",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/webhook/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/webhook/{id}/test",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/webhook/"
+        }
+      ]
+    },
+    {
+      "id": "sysconfig",
+      "order": 41,
+      "hub": "settings",
+      "tab": "sysconfig",
+      "section": null,
+      "titleKey": "nav.sysconfig",
+      "titleFallback": "系统设置",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invoke/sysconfig/sysconfig.{method}",
+          "kind": "invoke",
+          "plugin": "sysconfig",
+          "pluginCandidates": [],
+          "methods": [
+            "capabilities",
+            "disk.list",
+            "disk.mount",
+            "disk.umount",
+            "hostname.get",
+            "hostname.set",
+            "hosts.get",
+            "hosts.set",
+            "overview",
+            "swap.get",
+            "swap.set",
+            "sysctl.get",
+            "sysctl.persist",
+            "sysctl.set",
+            "timezone.get",
+            "timezone.set"
+          ],
+          "source": "web/src/views/sysconfig/api.ts"
+        }
+      ]
+    },
+    {
+      "id": "user-center",
+      "order": 42,
+      "hub": "settings",
+      "tab": "user-center",
+      "section": null,
+      "titleKey": "nav.userCenter",
+      "titleFallback": "账户中心",
+      "legacySub": null,
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/auth/session",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/user-center/api.ts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/security/overview",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/user-center/api.ts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/security/sessions",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/user-center/api.ts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/security/login-records?limit={limit}&days={days}",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/user-center/api.ts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/security/status",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/user-center/api.ts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/security/ipallow",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/user-center/api.ts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/security/tokens",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/user-center/api.ts"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/security/sessions/{id}",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/user-center/api.ts"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/security/tokens/{id}",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/user-center/api.ts"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/security/sessions/revoke-others",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/user-center/api.ts"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/security/totp/begin",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/user-center/api.ts"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/security/totp/enable",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/user-center/api.ts"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/security/totp/disable",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/user-center/api.ts"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/security/ipallow",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/user-center/api.ts"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/security/tokens",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/user-center/api.ts"
+        }
+      ]
+    },
+    {
+      "id": "snapshot",
+      "order": 43,
+      "hub": "settings",
+      "tab": "governance",
+      "section": "snapshot",
+      "titleKey": "nav.snapshot",
+      "titleFallback": "配置快照",
+      "legacySub": "snapshot",
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/snapshots",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/snapshot/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/snapshots",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/snapshot/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/snapshots/{id}/diff",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/snapshot/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/snapshots/{id}/rollback",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/snapshot/"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/snapshots/{id}",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/snapshot/"
+        }
+      ]
+    },
+    {
+      "id": "migrate",
+      "order": 44,
+      "hub": "settings",
+      "tab": "governance",
+      "section": "migrate",
+      "titleKey": "nav.migrate",
+      "titleFallback": "配置迁移",
+      "legacySub": "migrate",
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/migrate/export",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/migrate/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/migrate/preview",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/migrate/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/migrate/apply",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/migrate/"
+        }
+      ]
+    },
+    {
+      "id": "config-drift",
+      "order": 45,
+      "hub": "settings",
+      "tab": "governance",
+      "section": "config-drift",
+      "titleKey": "nav.configDrift",
+      "titleFallback": "配置漂移",
+      "legacySub": "config-drift",
+      "minCapability": "write",
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/audit",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/config-drift/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/snapshots",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/config-drift/"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/snapshots/{id}/diff",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/config-drift/"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/snapshots/{id}/rollback",
+          "kind": "http",
+          "plugin": null,
+          "pluginCandidates": [],
+          "methods": [],
+          "source": "web/src/views/config-drift/"
+        }
+      ]
+    }
+  ]
+}

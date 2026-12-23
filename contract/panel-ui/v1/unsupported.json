@@ -1,0 +1,533 @@
+{
+  "contract": "panel.ui.v1",
+  "kind": "unsupported",
+  "platform": "desktop",
+  "subsetVersion": "v1",
+  "authority": "docs/DECISIONS/0081-panel-ui-contract.md §4 Q3（用户拍板 OQ-3：桌面声明子集）",
+  "supportedPageIds": [
+    "dashboard",
+    "plugins",
+    "store",
+    "monitor",
+    "logs",
+    "settings",
+    "health"
+  ],
+  "supportedActivities": [
+    {
+      "id": "login",
+      "title": "登录 / 服务器连接",
+      "note": "账号 + 口令 + 验证码挑战 + TOTP；多服务器分区，cookie 存钥匙串。"
+    }
+  ],
+  "reasonCatalog": {
+    "rich-editor": "需要富文本 / 代码编辑器",
+    "terminal": "需要终端模拟器",
+    "large-table": "需要大数据表格或复杂图表（Slint Material 无数据表格）",
+    "multi-step-destructive": "需要多步破坏性操作确认链",
+    "plugin-web-ui": "依赖插件自带 Web UI",
+    "slint-limitation": "Slint 的 IME / 无障碍尚未验证"
+  },
+  "unsupported": [
+    {
+      "id": "sites",
+      "titleKey": "nav.sites",
+      "titleFallback": "网站",
+      "reasons": [
+        "rich-editor",
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要富文本 / 代码编辑器",
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/sites/sites?section=sites"
+    },
+    {
+      "id": "batch",
+      "titleKey": "nav.batch",
+      "titleFallback": "批量操作",
+      "reasons": [
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/sites/sites?section=batch"
+    },
+    {
+      "id": "runtimes",
+      "titleKey": "nav.runtimes",
+      "titleFallback": "运行环境",
+      "reasons": [
+        "large-table",
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）",
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/sites/runtimes"
+    },
+    {
+      "id": "appdeploy",
+      "titleKey": "nav.appdeploy",
+      "titleFallback": "应用部署",
+      "reasons": [
+        "large-table",
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）",
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/sites/appdeploy?section=appdeploy"
+    },
+    {
+      "id": "container",
+      "titleKey": "nav.container",
+      "titleFallback": "容器",
+      "reasons": [
+        "large-table",
+        "terminal"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）",
+        "需要终端模拟器"
+      ],
+      "webPath": "#/sites/appdeploy?section=container"
+    },
+    {
+      "id": "db",
+      "titleKey": "nav.db",
+      "titleFallback": "数据库",
+      "reasons": [
+        "large-table",
+        "rich-editor"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）",
+        "需要富文本 / 代码编辑器"
+      ],
+      "webPath": "#/db/db?section=db"
+    },
+    {
+      "id": "db-tables",
+      "titleKey": "nav.dbTables",
+      "titleFallback": "表数据",
+      "reasons": [
+        "large-table",
+        "rich-editor"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）",
+        "需要富文本 / 代码编辑器"
+      ],
+      "webPath": "#/db/db?section=db-tables"
+    },
+    {
+      "id": "slowquery",
+      "titleKey": "nav.slowquery",
+      "titleFallback": "慢查询分析",
+      "reasons": [
+        "large-table",
+        "rich-editor"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）",
+        "需要富文本 / 代码编辑器"
+      ],
+      "webPath": "#/db/db?section=slowquery"
+    },
+    {
+      "id": "redis",
+      "titleKey": "nav.redis",
+      "titleFallback": "Redis",
+      "reasons": [
+        "large-table",
+        "rich-editor"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）",
+        "需要富文本 / 代码编辑器"
+      ],
+      "webPath": "#/db/redis"
+    },
+    {
+      "id": "files",
+      "titleKey": "nav.files",
+      "titleFallback": "文件管理",
+      "reasons": [
+        "large-table",
+        "rich-editor"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）",
+        "需要富文本 / 代码编辑器"
+      ],
+      "webPath": "#/files/files"
+    },
+    {
+      "id": "backup",
+      "titleKey": "nav.backup",
+      "titleFallback": "备份",
+      "reasons": [
+        "large-table",
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）",
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/files/backup"
+    },
+    {
+      "id": "report",
+      "titleKey": "nav.report",
+      "titleFallback": "运行报告",
+      "reasons": [
+        "large-table"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）"
+      ],
+      "webPath": "#/monitor/monitor?section=report"
+    },
+    {
+      "id": "topology",
+      "titleKey": "nav.topology",
+      "titleFallback": "服务拓扑",
+      "reasons": [
+        "large-table"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）"
+      ],
+      "webPath": "#/monitor/monitor?section=topology"
+    },
+    {
+      "id": "disk-analysis",
+      "titleKey": "nav.diskAnalysis",
+      "titleFallback": "磁盘分析",
+      "reasons": [
+        "large-table"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）"
+      ],
+      "webPath": "#/monitor/monitor?section=disk-analysis"
+    },
+    {
+      "id": "process",
+      "titleKey": "nav.process",
+      "titleFallback": "进程",
+      "reasons": [
+        "large-table",
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）",
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/monitor/process"
+    },
+    {
+      "id": "service",
+      "titleKey": "nav.service",
+      "titleFallback": "服务管理",
+      "reasons": [
+        "large-table",
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）",
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/monitor/service"
+    },
+    {
+      "id": "alert-rules",
+      "titleKey": "nav.alertRules",
+      "titleFallback": "告警规则",
+      "reasons": [
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/monitor/alert?section=alert-rules"
+    },
+    {
+      "id": "fault-drill",
+      "titleKey": "nav.faultdrill",
+      "titleFallback": "故障演练",
+      "reasons": [
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/monitor/alert?section=fault-drill"
+    },
+    {
+      "id": "log-alerts",
+      "titleKey": "nav.logAlerts",
+      "titleFallback": "日志告警",
+      "reasons": [
+        "large-table",
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）",
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/monitor/alert?section=log-alerts"
+    },
+    {
+      "id": "tasks",
+      "titleKey": "nav.tasks",
+      "titleFallback": "计划任务",
+      "reasons": [
+        "multi-step-destructive",
+        "rich-editor"
+      ],
+      "reasonText": [
+        "需要多步破坏性操作确认链",
+        "需要富文本 / 代码编辑器"
+      ],
+      "webPath": "#/tasks/tasks?section=tasks"
+    },
+    {
+      "id": "calendar",
+      "titleKey": "nav.calendar",
+      "titleFallback": "运维日历",
+      "reasons": [
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/tasks/tasks?section=calendar"
+    },
+    {
+      "id": "macros",
+      "titleKey": "nav.macros",
+      "titleFallback": "操作宏",
+      "reasons": [
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/tasks/tasks?section=macros"
+    },
+    {
+      "id": "firewall",
+      "titleKey": "nav.firewall",
+      "titleFallback": "防火墙",
+      "reasons": [
+        "large-table",
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）",
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/security/network?section=firewall"
+    },
+    {
+      "id": "waf",
+      "titleKey": "nav.waf",
+      "titleFallback": "Web 防火墙",
+      "reasons": [
+        "large-table",
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）",
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/security/network?section=waf"
+    },
+    {
+      "id": "sshguard",
+      "titleKey": "nav.sshguard",
+      "titleFallback": "SSH 防护",
+      "reasons": [
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/security/network?section=sshguard"
+    },
+    {
+      "id": "dns",
+      "titleKey": "nav.dns",
+      "titleFallback": "DNS 解析",
+      "reasons": [
+        "large-table",
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）",
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/security/network?section=dns"
+    },
+    {
+      "id": "network",
+      "titleKey": "nav.network",
+      "titleFallback": "网络管理",
+      "reasons": [
+        "large-table",
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）",
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/security/network?section=network"
+    },
+    {
+      "id": "ssl",
+      "titleKey": "nav.ssl",
+      "titleFallback": "证书",
+      "reasons": [
+        "large-table",
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）",
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/security/ssl?section=ssl"
+    },
+    {
+      "id": "cert-lifecycle",
+      "titleKey": "nav.certLifecycle",
+      "titleFallback": "证书看板",
+      "reasons": [
+        "large-table"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）"
+      ],
+      "webPath": "#/security/ssl?section=cert-lifecycle"
+    },
+    {
+      "id": "integrity",
+      "titleKey": "nav.integrity",
+      "titleFallback": "完整性",
+      "reasons": [
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/security/integrity?section=integrity"
+    },
+    {
+      "id": "discover",
+      "titleKey": "nav.discover",
+      "titleFallback": "服务发现",
+      "reasons": [
+        "large-table"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）"
+      ],
+      "webPath": "#/security/integrity?section=discover"
+    },
+    {
+      "id": "terminal",
+      "titleKey": "nav.terminal",
+      "titleFallback": "终端",
+      "reasons": [
+        "terminal"
+      ],
+      "reasonText": [
+        "需要终端模拟器"
+      ],
+      "webPath": "#/terminal/terminal"
+    },
+    {
+      "id": "webhook",
+      "titleKey": "nav.webhook",
+      "titleFallback": "通知通道",
+      "reasons": [
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/settings/settings?section=webhook"
+    },
+    {
+      "id": "sysconfig",
+      "titleKey": "nav.sysconfig",
+      "titleFallback": "系统设置",
+      "reasons": [
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/settings/sysconfig"
+    },
+    {
+      "id": "user-center",
+      "titleKey": "nav.userCenter",
+      "titleFallback": "账户中心",
+      "reasons": [
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/settings/user-center"
+    },
+    {
+      "id": "snapshot",
+      "titleKey": "nav.snapshot",
+      "titleFallback": "配置快照",
+      "reasons": [
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/settings/governance?section=snapshot"
+    },
+    {
+      "id": "migrate",
+      "titleKey": "nav.migrate",
+      "titleFallback": "配置迁移",
+      "reasons": [
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/settings/governance?section=migrate"
+    },
+    {
+      "id": "config-drift",
+      "titleKey": "nav.configDrift",
+      "titleFallback": "配置漂移",
+      "reasons": [
+        "large-table",
+        "multi-step-destructive"
+      ],
+      "reasonText": [
+        "需要大数据表格或复杂图表（Slint Material 无数据表格）",
+        "需要多步破坏性操作确认链"
+      ],
+      "webPath": "#/settings/governance?section=config-drift"
+    }
+  ],
+  "webFallback": {
+    "behavior": "每个不支持项在桌面 GUI 显示原因 + 「在 Web 面板中打开」链接，不静默隐藏。",
+    "pathField": "webPath"
+  }
+}

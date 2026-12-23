@@ -1,0 +1,13 @@
+# 本地联调用的 workspace 文件：跨仓 replace 只允许放这里，禁止提交（G-17）。
+go.work
+go.work.sum
+
+# 构建与打包产物。
+bin/
+dist/
+
+# 误把 go build 输出到仓根时的产物（正确输出是 bin/panel-desktop）。
+/panel-desktop
+
+# 本地临时目录（VM 证据、缓存等）。
+.tmp/
