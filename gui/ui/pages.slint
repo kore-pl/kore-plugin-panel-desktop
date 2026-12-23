@@ -1,4 +1,5 @@
 import { Tokens } from "tokens.slint";
+import { PanelState } from "state.slint";
 import { GhostButton, Icon, IconKind, SkeletonLine } from "components.slint";
 import { ScrollView } from "std-widgets.slint";
 
@@ -240,6 +241,8 @@ component ProgressTrack inherits Rectangle {
 component MetricCard inherits Rectangle {
     in property <string> label;
     in property <string> unit;
+    in property <string> value-text: "—";
+    in property <float> progress: 0.0;
 
     min-width: 130px;
     preferred-width: 200px;
@@ -255,10 +258,10 @@ component MetricCard inherits Rectangle {
         Text { text: root.label; font-size: Tokens.font12; color: Tokens.text2; }
         HorizontalLayout {
             spacing: Tokens.space1;
-            Text { text: "—"; font-size: Tokens.font20; font-weight: 600; color: Tokens.text1; }
+            Text { text: root.value-text; font-size: Tokens.font20; font-weight: 600; color: Tokens.text1; }
             Text { text: root.unit; font-size: Tokens.font12; color: Tokens.text3; vertical-alignment: bottom; }
         }
-        ProgressTrack { value: 0; }
+        ProgressTrack { value: root.progress; }
     }
 }
 
@@ -268,22 +271,22 @@ component StatsGrid inherits Rectangle {
 
     if wide: HorizontalLayout {
         spacing: Tokens.space3;
-        StatCard { horizontal-stretch: 1; label: "运行状态"; value: "—"; hint: "等待连接服务器"; }
-        StatCard { horizontal-stretch: 1; label: "已装插件"; value: "—"; hint: "等待连接服务器"; }
-        StatCard { horizontal-stretch: 1; label: "常驻内存"; value: "—"; hint: "等待连接服务器"; }
-        StatCard { horizontal-stretch: 1; label: "待处理告警"; value: "—"; hint: "等待连接服务器"; }
+        StatCard { horizontal-stretch: 1; label: "内核版本"; value: PanelState.kore-version; hint: "运行状态：已连接"; }
+        StatCard { horizontal-stretch: 1; label: "已装插件"; value: "\{PanelState.plugin-count}"; hint: PanelState.resident-count > 0 ? "\{PanelState.resident-count} 个进程常驻" : "无常驻进程"; }
+        StatCard { horizontal-stretch: 1; label: "常驻内存"; value: PanelState.memory-text; hint: "kore 主进程 RSS"; }
+        StatCard { horizontal-stretch: 1; label: "待处理告警"; value: "\{PanelState.alert-count}"; hint: "未读告警数"; }
     }
     if !wide: VerticalLayout {
         spacing: Tokens.space3;
         HorizontalLayout {
             spacing: Tokens.space3;
-            StatCard { horizontal-stretch: 1; label: "运行状态"; value: "—"; hint: "等待连接服务器"; }
-            StatCard { horizontal-stretch: 1; label: "已装插件"; value: "—"; hint: "等待连接服务器"; }
+            StatCard { horizontal-stretch: 1; label: "内核版本"; value: PanelState.kore-version; hint: "运行状态：已连接"; }
+            StatCard { horizontal-stretch: 1; label: "已装插件"; value: "\{PanelState.plugin-count}"; hint: PanelState.resident-count > 0 ? "\{PanelState.resident-count} 个进程常驻" : "无常驻进程"; }
         }
         HorizontalLayout {
             spacing: Tokens.space3;
-            StatCard { horizontal-stretch: 1; label: "常驻内存"; value: "—"; hint: "等待连接服务器"; }
-            StatCard { horizontal-stretch: 1; label: "待处理告警"; value: "—"; hint: "等待连接服务器"; }
+            StatCard { horizontal-stretch: 1; label: "常驻内存"; value: PanelState.memory-text; hint: "kore 主进程 RSS"; }
+            StatCard { horizontal-stretch: 1; label: "待处理告警"; value: "\{PanelState.alert-count}"; hint: "未读告警数"; }
         }
     }
 }
@@ -294,22 +297,22 @@ component MetricsGrid inherits Rectangle {
 
     if wide: HorizontalLayout {
         spacing: Tokens.space3;
-        MetricCard { horizontal-stretch: 1; label: "CPU"; unit: "占用率"; }
-        MetricCard { horizontal-stretch: 1; label: "内存"; unit: "已用 / 总量"; }
-        MetricCard { horizontal-stretch: 1; label: "磁盘"; unit: "已用 / 总量"; }
-        MetricCard { horizontal-stretch: 1; label: "网络"; unit: "入 / 出"; }
+        MetricCard { horizontal-stretch: 1; label: "CPU"; unit: "占用率"; value-text: PanelState.cpu-text; progress: PanelState.cpu-ratio; }
+        MetricCard { horizontal-stretch: 1; label: "内存"; unit: "主进程 RSS"; value-text: PanelState.memory-text; }
+        MetricCard { horizontal-stretch: 1; label: "磁盘"; unit: "已用 / 总量"; value-text: PanelState.disk-text; progress: PanelState.disk-ratio; }
+        MetricCard { horizontal-stretch: 1; label: "负载"; unit: "1 分钟"; value-text: PanelState.load-text; progress: PanelState.load-ratio; }
     }
     if !wide: VerticalLayout {
         spacing: Tokens.space3;
         HorizontalLayout {
             spacing: Tokens.space3;
-            MetricCard { horizontal-stretch: 1; label: "CPU"; unit: "占用率"; }
-            MetricCard { horizontal-stretch: 1; label: "内存"; unit: "已用 / 总量"; }
+            MetricCard { horizontal-stretch: 1; label: "CPU"; unit: "占用率"; value-text: PanelState.cpu-text; progress: PanelState.cpu-ratio; }
+            MetricCard { horizontal-stretch: 1; label: "内存"; unit: "主进程 RSS"; value-text: PanelState.memory-text; }
         }
         HorizontalLayout {
             spacing: Tokens.space3;
-            MetricCard { horizontal-stretch: 1; label: "磁盘"; unit: "已用 / 总量"; }
-            MetricCard { horizontal-stretch: 1; label: "网络"; unit: "入 / 出"; }
+            MetricCard { horizontal-stretch: 1; label: "磁盘"; unit: "已用 / 总量"; value-text: PanelState.disk-text; progress: PanelState.disk-ratio; }
+            MetricCard { horizontal-stretch: 1; label: "负载"; unit: "1 分钟"; value-text: PanelState.load-text; progress: PanelState.load-ratio; }
         }
     }
 }
@@ -413,16 +416,78 @@ component ThemeOption inherits Rectangle {
     }
 }
 
+// 只读键值行：概览页的系统信息。
+component DetailRow inherits Rectangle {
+    in property <string> label;
+    in property <string> value;
+
+    height: 30px;
+    HorizontalLayout {
+        spacing: Tokens.space2;
+        Text {
+            text: root.label;
+            font-size: Tokens.font13;
+            color: Tokens.text2;
+            vertical-alignment: center;
+        }
+        Text {
+            text: root.value;
+            horizontal-stretch: 1;
+            horizontal-alignment: right;
+            font-size: Tokens.font13;
+            color: Tokens.text1;
+            vertical-alignment: center;
+            overflow: elide;
+            min-width: 0px;
+        }
+    }
+}
+
 export component OverviewPage inherits PageScaffold {
     title: "概览";
     subtitle: "系统状态、插件计数与健康摘要";
+    callback retry();
     property <bool> wide: self.width >= 720px;
+    property <bool> has-data: PanelState.kore-version != "—";
 
     StatsGrid { wide: root.wide; }
-    StateCard {
+
+    if PanelState.overview-loading: StateCard {
         kind: StateKind.loading;
         title: "正在加载概览";
-        description: "本骨架未接 HTTP；连接服务器后从 /api/v1/system/info 与 /api/v1/plugins 读取。";
+        description: "正在读取 /api/v1/system/info、/plugins、/alerts、/system/metrics。";
+    }
+    if !PanelState.overview-loading && PanelState.overview-error != "": StateCard {
+        kind: StateKind.error;
+        title: "概览加载失败";
+        description: PanelState.overview-error;
+        action-label: "重试";
+        action => { root.retry(); }
+    }
+    if !PanelState.overview-loading && PanelState.overview-error == "" && root.has-data: SectionCard {
+        title: "系统";
+        VerticalLayout {
+            spacing: Tokens.space1;
+            DetailRow { label: "内核版本"; value: PanelState.kore-version; }
+            DetailRow { label: "服务器"; value: PanelState.server-label; }
+            DetailRow { label: "运行时长"; value: PanelState.uptime-text; }
+            DetailRow { label: "面板契约"; value: PanelState.contract-summary; }
+            DetailRow { label: "数据来源"; value: "GET /api/v1/system/info · /plugins · /alerts · /system/metrics"; }
+        }
+    }
+    if !PanelState.overview-loading && PanelState.overview-error == "" && !root.has-data: StateCard {
+        kind: StateKind.empty;
+        title: "尚未连接服务器";
+        description: "登录成功后这里会显示内核版本、插件计数与实时指标。";
+    }
+    if PanelState.overview-warnings != "": SectionCard {
+        title: "部分数据不可用";
+        Text {
+            text: PanelState.overview-warnings;
+            font-size: Tokens.font12;
+            color: Tokens.warning;
+            wrap: word-wrap;
+        }
     }
 }
 
@@ -555,7 +620,7 @@ export component SettingsPage inherits PageScaffold {
                 horizontal-stretch: 1;
             }
             Text {
-                text: "127.0.0.1:8787";
+                text: PanelState.server-label;
                 font-size: Tokens.font12;
                 color: Tokens.text3;
                 vertical-alignment: center;

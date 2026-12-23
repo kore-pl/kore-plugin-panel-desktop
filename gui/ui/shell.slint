@@ -1,4 +1,5 @@
 import { Tokens } from "tokens.slint";
+import { PanelState } from "state.slint";
 import { BrandMark, Icon, IconKind, IconButton, MenuRow, NavItem } from "components.slint";
 import {
     HealthPage,
@@ -107,7 +108,7 @@ export component TopBar inherits Rectangle {
                     }
                 }
                 if !root.compact: Text {
-                    text: "admin";
+                    text: PanelState.account-label;
                     font-size: Tokens.font12;
                     color: Tokens.text1;
                     vertical-alignment: center;
@@ -202,6 +203,7 @@ export component MainShell inherits Rectangle {
     in property <int> current: 0;
     callback selected(int);
     callback logout();
+    callback overview-retry();
 
     property <bool> compact: self.width < 680px;
     property <bool> account-open: false;
@@ -213,7 +215,7 @@ export component MainShell inherits Rectangle {
         TopBar {
             compact: root.compact;
             page-title: root.page-titles[root.current];
-            server: "127.0.0.1:8787";
+            server: PanelState.server-label;
             toggle-theme => { Tokens.dark = !Tokens.dark; }
             toggle-account => { root.account-open = !root.account-open; }
         }
@@ -226,7 +228,10 @@ export component MainShell inherits Rectangle {
             Rectangle {
                 horizontal-stretch: 1;
                 min-width: 0px;
-                if root.current == 0: OverviewPage { compact: root.compact; }
+                if root.current == 0: OverviewPage {
+                    compact: root.compact;
+                    retry => { root.overview-retry(); }
+                }
                 if root.current == 1: PluginsPage { compact: root.compact; }
                 if root.current == 2: StorePage { compact: root.compact; }
                 if root.current == 3: MonitorPage { compact: root.compact; }

@@ -1,4 +1,5 @@
 import { Tokens } from "tokens.slint";
+import { PanelState } from "state.slint";
 import { BrandMark, Field, Icon, IconKind, PrimaryButton } from "components.slint";
 
 component BrandPanel inherits Rectangle {
@@ -39,25 +40,42 @@ component BrandPanel inherits Rectangle {
 
 export component LoginScreen inherits Rectangle {
 
-    callback login-submitted();
+    // 带上当前表单值：Rust 侧在后台线程发起真实登录，不读 UI 内部状态。
+    callback login-submitted(string, string, string, string, string);
 
-    in-out property <string> server: "http://127.0.0.1:8787";
+    // 服务器地址与全局状态双向同步：Rust 可用 --server 预填，用户也可直接编辑。
+    in-out property <string> server <=> PanelState.server-label;
     in-out property <string> username: "admin";
     in-out property <string> password: "";
     in-out property <string> captcha: "";
     in-out property <string> otp: "";
-    in-out property <bool> has-error: false;
-    in-out property <string> error-text: "";
 
     property <bool> narrow: self.width < 880px;
+    property <bool> can-submit: !PanelState.login-busy && PanelState.retry-after == 0;
+
+    // 429 倒计时：Rust 只给初始秒数，递减在 UI 线程做。
+    Timer {
+        interval: 1s;
+        running: PanelState.retry-after > 0;
+        triggered => { PanelState.retry-after -= 1; }
+    }
+
+    function fail(message: string) {
+        PanelState.login-error = message;
+    }
 
     function attemptLogin() {
-        if (root.password == "") {
-            root.has-error = true;
-            root.error-text = "请输入口令后再登录。";
+        if (root.server == "") {
+            root.fail("请填写服务器地址，例如 http://127.0.0.1:8787");
+        } else if (root.password == "") {
+            root.fail("请输入口令后再登录。");
+        } else if (PanelState.captcha-required && root.captcha == "") {
+            root.fail("请输入右侧图片里的验证码。");
+        } else if (PanelState.otp-required && root.otp == "") {
+            root.fail("请输入认证器上的 6 位验证码。");
         } else {
-            root.has-error = false;
-            root.login-submitted();
+            PanelState.login-error = "";
+            root.login-submitted(root.server, root.username, root.password, root.captcha, root.otp);
         }
     }
 
@@ -108,7 +126,7 @@ export component LoginScreen inherits Rectangle {
                     color: Tokens.text1;
                 }
                 Text {
-                    text: "使用服务器账号继续";
+                    text: "使用服务器账号继续；会话保存在本机（0600 文件）";
                     font-size: Tokens.font13;
                     color: Tokens.text2;
                 }
@@ -130,11 +148,11 @@ export component LoginScreen inherits Rectangle {
                     text <=> root.password;
                 }
 
-                // 验证码占位：图片 + 输入。
-                VerticalLayout {
+                // 验证码：默认收起，服务端挑战（428 / 401）后才显示真实图片。
+                if PanelState.captcha-required: VerticalLayout {
                     spacing: 6px;
                     Text {
-                        text: "验证码";
+                        text: "验证码（口令错误后必须填写）";
                         font-size: Tokens.font12;
                         color: Tokens.text2;
                     }
@@ -146,17 +164,12 @@ export component LoginScreen inherits Rectangle {
                             border-radius: Tokens.radiusControl;
                             border-width: 1px;
                             border-color: Tokens.border1;
-                            background: Tokens.bg2;
-                            HorizontalLayout {
-                                alignment: center;
-                                spacing: Tokens.space1;
-                                Icon { kind: IconKind.server; size: 14px; color: Tokens.text3; }
-                                Text {
-                                    text: "验证码图片";
-                                    font-size: Tokens.font12;
-                                    color: Tokens.text3;
-                                    vertical-alignment: center;
-                                }
+                            background: Tokens.bg0;
+                            Image {
+                                width: parent.width;
+                                height: parent.height;
+                                source: PanelState.captcha-image;
+                                image-fit: contain;
                             }
                         }
                         Rectangle {
@@ -170,7 +183,7 @@ export component LoginScreen inherits Rectangle {
                                 x: Tokens.space3;
                                 width: parent.width - Tokens.space3 * 2;
                                 height: parent.height;
-                                text: "输入图中字符";
+                                text: PanelState.captcha-question == "" ? "输入图中字符" : PanelState.captcha-question;
                                 font-size: Tokens.font14;
                                 color: Tokens.text3;
                                 vertical-alignment: center;
@@ -192,9 +205,9 @@ export component LoginScreen inherits Rectangle {
                     }
                 }
 
-                Field {
+                if PanelState.otp-required: Field {
                     label: "二次验证码";
-                    placeholder: "6 位动态验证码（可选）";
+                    placeholder: "6 位动态验证码或恢复码";
                     text <=> root.otp;
                 }
 
@@ -202,11 +215,11 @@ export component LoginScreen inherits Rectangle {
                 Rectangle {
                     height: 20px;
                     background: transparent;
-                    if root.has-error: HorizontalLayout {
+                    if PanelState.login-error != "": HorizontalLayout {
                         spacing: 6px;
                         Icon { kind: IconKind.alert; size: 14px; color: Tokens.danger; }
                         Text {
-                            text: root.error-text;
+                            text: PanelState.login-error;
                             font-size: Tokens.font12;
                             color: Tokens.danger;
                             vertical-alignment: center;
@@ -216,15 +229,17 @@ export component LoginScreen inherits Rectangle {
                 }
 
                 PrimaryButton {
-                    label: "登录";
+                    label: PanelState.login-busy ? "登录中…" : (PanelState.retry-after > 0 ? "请稍后再试（\{PanelState.retry-after}s）" : "登录");
+                    enabled: root.can-submit;
                     clicked => { root.attemptLogin(); }
                 }
 
                 Text {
-                    text: "kore panel 0.1.0 · 桌面端";
+                    text: "kore panel 0.1.0 · 桌面端 · 会话存储：本机 0600 文件（钥匙串未接入）";
                     font-size: Tokens.font12;
                     color: Tokens.text3;
                     horizontal-alignment: center;
+                    wrap: word-wrap;
                 }
             }
         }

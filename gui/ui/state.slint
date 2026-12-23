@@ -1,0 +1,38 @@
+// 面板运行期状态：Rust 侧通过 ui.global::<PanelState>() 读写，Slint 组件直接引用。
+//
+// 约定：这里只放跨组件共享的动态状态；静态设计令牌在 tokens.slint，
+// 文案键的最终真源是 kore/spec/panel-ui/v1/messages/。
+
+export global PanelState {
+    // ---- 登录 / 会话 ----
+    in-out property <bool> logged-in: false;
+    in-out property <bool> login-busy: false;
+    in-out property <string> login-error: "";
+    in-out property <bool> captcha-required: false;
+    in-out property <image> captcha-image;
+    in-out property <string> captcha-question: "";
+    in-out property <bool> otp-required: false;
+    // 429 的 Retry-After 倒计时（秒），由 login.slint 的 Timer 递减。
+    in-out property <int> retry-after: 0;
+    in-out property <string> server-label: "http://127.0.0.1:8787";
+    in-out property <string> account-label: "admin";
+    in-out property <string> contract-summary: "未校验";
+
+    // ---- 概览页真实数据 ----
+    in-out property <bool> overview-loading: false;
+    in-out property <string> overview-error: "";
+    in-out property <string> overview-warnings: "";
+    in-out property <string> kore-version: "—";
+    in-out property <int> plugin-count: 0;
+    in-out property <int> resident-count: 0;
+    in-out property <int> alert-count: 0;
+    in-out property <string> uptime-text: "—";
+
+    in-out property <string> cpu-text: "—";
+    in-out property <float> cpu-ratio: 0.0;
+    in-out property <string> memory-text: "—";
+    in-out property <string> disk-text: "—";
+    in-out property <float> disk-ratio: 0.0;
+    in-out property <string> load-text: "—";
+    in-out property <float> load-ratio: 0.0;
+}

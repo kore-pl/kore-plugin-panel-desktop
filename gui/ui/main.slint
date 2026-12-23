@@ -1,14 +1,23 @@
 import { Tokens } from "tokens.slint";
+import { PanelState } from "state.slint";
 import { LoginScreen } from "login.slint";
 import { MainShell } from "shell.slint";
 
+// 根文件必须重新导出 global，Rust 侧才能 ui.global::<PanelState>()。
+export { PanelState } from "state.slint";
+
 export component AppWindow inherits Window {
 
-    // 由 Rust 侧在 --render-frame 模式设置；正常运行时由登录屏切换。
-    in-out property <bool> logged-in: false;
+    // 登录态是全局状态：Rust 在后台线程登录成功后写入，主壳与登录屏都读它。
+    in-out property <bool> logged-in <=> PanelState.logged-in;
     in-out property <int> current-page: 0;
     // 主题别名：供渲染取证切换深浅色，与 Tokens.dark 双向同步。
     in-out property <bool> dark-mode <=> Tokens.dark;
+
+    // Rust 侧注册：登录表单提交 / 退出登录 / 概览重试。
+    callback login-requested(string, string, string, string, string);
+    callback logout-requested();
+    callback overview-retry();
 
     title: "kore 桌面面板";
     preferred-width: 1180px;
@@ -23,12 +32,15 @@ export component AppWindow inherits Window {
         height: parent.height;
 
         if !root.logged-in: LoginScreen {
-            login-submitted => { root.logged-in = true; }
+            login-submitted(server, username, password, captcha, otp) => {
+                root.login-requested(server, username, password, captcha, otp);
+            }
         }
         if root.logged-in: MainShell {
             current: root.current-page;
             selected(index) => { root.current-page = index; }
-            logout => { root.logged-in = false; }
+            logout => { root.logout-requested(); }
+            overview-retry => { root.overview-retry(); }
         }
     }
 }
