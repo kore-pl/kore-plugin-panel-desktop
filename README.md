@@ -69,12 +69,73 @@
 | `make check` | gofmt（有输出即失败）→ `go vet` → `go test` → race 段（无 `tests/boundary` 时 SKIP） |
 | `make race` | 只对 `./tests/boundary/...` 跑 `-race`；当前无边界用例 → SKIP |
 | `make dist` | 打包 `dist/panel-desktop-0.1.0.tar.gz` + `.sha256`；包内首条目 `info.json`，含 `manifest.json` / `bin/panel-desktop` / `contract/` / `SHA256SUMS` |
+| `make package` | 构建 `gui/`（`cargo build --release --locked`）并打包桌面 GUI：`dist/kore-panel-<版本>-<平台>.tar.gz` + `.sha256` |
 | `make clean` | 删除 `bin/` / `dist/` / `go.work.sum` |
 
 `make dist` 位级可复现：条目固定、mtime / owner / group / mode 归一、`gzip -9n`；同一源码连跑两次 sha256 必须一致。
 
 开发期跨仓联调用 `go.work`（指向同级 `../kore/pkg/pluginapi`），**不提交**（G-17：`go.mod` 里没有任何跨仓 `replace`）。
 需要显式使用 workspace 时给 Makefile 传 `GOWORK=<abs path>`（默认 `off`）。
+
+## 桌面 GUI 分发与安装（`packaging/`）
+
+`make package` 先在 `gui/` 里 `cargo build --release --locked`，再把 GUI 二进制、桌面条目、图标、安装/卸载脚本、`LICENSE` 与 `README.md` 打成**中性 tar.gz**（`deb` / AppImage 尚未做，待用户拍板）：
+
+```text
+dist/kore-panel-0.1.0-linux-x86_64.tar.gz
+dist/kore-panel-0.1.0-linux-x86_64.tar.gz.sha256
+```
+
+版本取 `gui/Cargo.toml` 的 `version`，平台取 `uname -s` / `uname -m`（小写 `<os>-<arch>`）。包内结构：
+
+```text
+kore-panel-0.1.0-linux-x86_64/
+├── kore-panel          # GUI 二进制（release，已 strip）
+├── kore-panel.desktop  # 应用菜单条目 + kore-panel:// URL scheme 声明
+├── kore-panel.svg      # 图标（hicolor scalable）
+├── install.sh          # 用户级安装（幂等、失败回滚）
+├── uninstall.sh        # 用户级卸载（幂等）
+├── LICENSE
+└── README.md
+```
+
+打包是确定性的：条目排序、mtime / owner / group / mode 归一、`gzip -9n`；同一源码连跑两次 sha256 一致。
+
+### 安装 / 卸载（用户级，不需要 root）
+
+```bash
+tar -xzf kore-panel-0.1.0-linux-x86_64.tar.gz
+cd kore-panel-0.1.0-linux-x86_64
+./install.sh     # 重复执行安全；任一步失败自动回滚
+./uninstall.sh   # 重复执行安全；只删自己装的文件
+```
+
+安装落点（尊重 `XDG_BIN_HOME` / `XDG_DATA_HOME`）：
+
+| 文件 | 落点 |
+| --- | --- |
+| 可执行文件 | `~/.local/bin/kore-panel` |
+| 菜单条目 | `~/.local/share/applications/kore-panel.desktop` |
+| 图标 | `~/.local/share/icons/hicolor/scalable/apps/kore-panel.svg` |
+
+不写 `/etc`、不建系统用户、不碰 kore 安装目录（G-31 精神）。
+
+### `kore-panel://` URL scheme 注册
+
+桌面条目声明 `MimeType=x-scheme-handler/kore-panel;` 与 `Exec=kore-panel %u`。`install.sh` 已执行注册；手工注册 / 排查：
+
+```bash
+# 指定默认处理程序
+xdg-mime default kore-panel.desktop x-scheme-handler/kore-panel
+
+# 让菜单数据库索引到桌面条目的 MimeType 声明
+update-desktop-database ~/.local/share/applications
+
+# 验证（期望输出 kore-panel.desktop）
+xdg-mime query default x-scheme-handler/kore-panel
+```
+
+浏览器 / 主壳里的 `kore-panel://` 链接会由 OS 拉起已安装的 GUI。**当前 GUI 尚未解析 URL 参数**（深链参数处理是 GUI 后续切片），带参数启动会报「未知参数」；`Exec` 的 `%u` 已为后续接线预留。
 
 ## 目录
 
@@ -85,9 +146,10 @@ kore-plugin-panel-desktop/
 ├── contract.go                                  # go:embed 契约 + 显式模型 + 子集/哈希
 ├── config.go / logger.go                        # 运行期配置与日志（stderr）
 ├── contract/panel-ui/v1/                        # kore 契约的 vendor 副本（只读）
+├── packaging/                                   # 桌面 GUI 分发：desktop 条目 / 图标 / 安装卸载脚本
 ├── scripts/package.sh                           # 确定性打包（make dist 调用）
 ├── info.json / manifest.json                    # 安装期声明 / 握手内嵌清单
-├── Makefile                                     # build / dist / check / race / clean
+├── Makefile                                     # build / dist / check / package / race / clean
 └── *_test.go                                    # 契约、方法、配置、info.json 自检
 ```
 

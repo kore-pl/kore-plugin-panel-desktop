@@ -13,7 +13,7 @@ PACKAGE := $(DIST)/$(ID)-$(VERSION).tar.gz
 # 默认 GOWORK=off 隔离开发者本地 go.work；VM / 跨仓联调可显式传 GOWORK=<abs path>。
 GOWORK ?= off
 
-.PHONY: build dist check race clean
+.PHONY: build dist check package race clean
 
 # 静态构建：G-16 兼容性基线（CGO_ENABLED=0 + GOWORK 隔离 + GOAMD64=v1 + trimpath + -s -w）。
 build:
@@ -29,6 +29,40 @@ check:
 	GOWORK=$(GOWORK) go vet ./...
 	GOWORK=$(GOWORK) go test -timeout 200s ./...
 	@$(MAKE) --no-print-directory race
+
+# ---- 桌面 GUI 分发产物（packaging/，中性 tar.gz）----
+# 版本取自 gui/Cargo.toml；平台 = uname 的 <os>-<arch>；产物 dist/kore-panel-<版本>-<平台>.tar.gz + .sha256。
+# 可复现：条目排序、mtime/owner/group/mode 归一、gzip -9n；同一源码连跑两次 sha256 必须一致。
+GUI_DIR := gui
+GUI_BIN := $(GUI_DIR)/target/release/kore-panel-desktop
+GUI_VERSION := $(shell sed -n 's/^version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' $(GUI_DIR)/Cargo.toml | head -n 1)
+GUI_PLATFORM ?= $(shell uname -s | tr '[:upper:]' '[:lower:]')-$(shell uname -m)
+GUI_PKG_NAME := kore-panel-$(GUI_VERSION)-$(GUI_PLATFORM)
+GUI_STAGE := $(DIST)/$(GUI_PKG_NAME)
+PACKAGE_EPOCH ?= 1700000000
+
+package:
+	@echo "== 构建桌面 GUI（$(GUI_DIR)，release，版本 $(GUI_VERSION)）=="
+	cd $(GUI_DIR) && cargo build --release --locked
+	@test -x $(GUI_BIN) || { echo "缺少 GUI 二进制：$(GUI_BIN)"; exit 1; }
+	@echo "== 暂存分发包内容 =="
+	rm -rf $(GUI_STAGE) && mkdir -p $(GUI_STAGE)
+	install -m 755 $(GUI_BIN) $(GUI_STAGE)/kore-panel
+	install -m 644 packaging/kore-panel.desktop $(GUI_STAGE)/
+	install -m 644 packaging/kore-panel.svg $(GUI_STAGE)/
+	install -m 755 packaging/install.sh $(GUI_STAGE)/
+	install -m 755 packaging/uninstall.sh $(GUI_STAGE)/
+	install -m 644 LICENSE $(GUI_STAGE)/
+	install -m 644 README.md $(GUI_STAGE)/
+	@echo "== 确定性打包（排序 / mtime / owner / mode 归一 + gzip -9n）=="
+	find $(GUI_STAGE) -exec touch -d @$(PACKAGE_EPOCH) {} +
+	chmod 755 $(GUI_STAGE)
+	tar --sort=name --mtime=@$(PACKAGE_EPOCH) --owner=0 --group=0 --numeric-owner -C $(DIST) -cf - $(GUI_PKG_NAME) | gzip -9n > $(GUI_STAGE).tar.gz
+	cd $(DIST) && sha256sum $(GUI_PKG_NAME).tar.gz > $(GUI_PKG_NAME).tar.gz.sha256
+	@echo "== 产物 =="
+	@cat $(GUI_STAGE).tar.gz.sha256
+	@ls -l $(GUI_STAGE).tar.gz
+	rm -rf $(GUI_STAGE)
 
 clean:
 	rm -rf bin dist

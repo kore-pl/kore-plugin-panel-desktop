@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=kore 桌面面板
+Comment=连接并管理 kore 服务器：插件、商店、监控、日志与健康检查
+Exec=kore-panel %u
+Icon=kore-panel
+Terminal=false
+Categories=System;Monitor;
+Keywords=kore;panel;server;manage;面板;服务器;
+StartupNotify=true
+MimeType=x-scheme-handler/kore-panel;
