@@ -30,6 +30,7 @@
   "scenario_tags": [
     "ops"
   ],
+  "presets": [],
   "size_bytes": 0,
   "requires_root": false,
   "store_visibility": "public"

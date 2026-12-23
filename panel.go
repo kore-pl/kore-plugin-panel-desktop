@@ -277,12 +277,12 @@ func (p *panelPlugin) validatePanelConfig(cfg panelConfig) *pluginapi.Error {
 	switch cfg.Theme {
 	case themeDark, themeLight:
 	default:
-		return invalid("theme 只支持 dark / light")
+		return invalid("theme 只支持 dark / light，请改用其中之一")
 	}
 	switch cfg.Density {
 	case densityComfortable, densityCompact:
 	default:
-		return invalid("density 只支持 comfortable / compact")
+		return invalid("density 只支持 comfortable / compact，请改用其中之一")
 	}
 	knownPage := false
 	for _, page := range p.contract.pages {
@@ -293,7 +293,7 @@ func (p *panelPlugin) validatePanelConfig(cfg panelConfig) *pluginapi.Error {
 		}
 	}
 	if !knownPage {
-		return invalid("default_page 必须是桌面支持的页面 id（见 panel-desktop.manifest 的 pages，登录页除外）")
+		return invalid("default_page 必须是桌面支持的页面 id（见 panel-desktop.manifest 的 pages，登录页除外），请从中选择一个")
 	}
 	if len(cfg.Servers) > maxServers {
 		return invalid(fmt.Sprintf("servers 最多 %d 条", maxServers))
@@ -304,7 +304,7 @@ func (p *panelPlugin) validatePanelConfig(cfg panelConfig) *pluginapi.Error {
 			return failure
 		}
 		if _, duplicated := seen[server.ID]; duplicated {
-			return invalid("servers 的 id 不能重复")
+			return invalid("servers 的 id 不能重复，请为每台服务器换一个不同的 id")
 		}
 		seen[server.ID] = struct{}{}
 	}

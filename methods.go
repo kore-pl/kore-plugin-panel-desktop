@@ -129,11 +129,11 @@ func decodeParams(raw json.RawMessage, target any) *pluginapi.Error {
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(target); err != nil {
-		return invalid("参数格式不正确：桌面偏好只接受 theme / density / default_page / servers，不保存口令或会话 token")
+		return invalid("参数格式不正确：桌面偏好只接受 theme / density / default_page / servers，请勿提交口令或会话 token")
 	}
 	var trailing json.RawMessage
 	if err := decoder.Decode(&trailing); err != io.EOF {
-		return invalid("参数格式不正确：一次只能提交一个 JSON 对象")
+		return invalid("参数格式不正确：一次只能提交一个 JSON 对象，请合并后用一次调用提交")
 	}
 	return nil
 }
