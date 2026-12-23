@@ -70,6 +70,7 @@
 | `make race` | 只对 `./tests/boundary/...` 跑 `-race`；当前无边界用例 → SKIP |
 | `make dist` | 打包 `dist/panel-desktop-0.1.0.tar.gz` + `.sha256`；包内首条目 `info.json`，含 `manifest.json` / `bin/panel-desktop` / `contract/` / `SHA256SUMS` |
 | `make package` | 构建 `gui/`（`cargo build --release --locked`）并打包桌面 GUI：`dist/kore-panel-<版本>-<平台>.tar.gz` + `.sha256` |
+| `make deb` | 构建 `gui/` 并生成 Debian/Ubuntu 安装包：`dist/kore-panel_<版本>_amd64.deb` + `.sha256`（需 `dpkg-deb`） |
 | `make clean` | 删除 `bin/` / `dist/` / `go.work.sum` |
 
 `make dist` 位级可复现：条目固定、mtime / owner / group / mode 归一、`gzip -9n`；同一源码连跑两次 sha256 必须一致。
@@ -79,7 +80,7 @@
 
 ## 桌面 GUI 分发与安装（`packaging/`）
 
-`make package` 先在 `gui/` 里 `cargo build --release --locked`，再把 GUI 二进制、桌面条目、图标、安装/卸载脚本、`LICENSE` 与 `README.md` 打成**中性 tar.gz**（`deb` / AppImage 尚未做，待用户拍板）：
+`make package` 先在 `gui/` 里 `cargo build --release --locked`，再把 GUI 二进制、桌面条目、图标、安装/卸载脚本、`LICENSE` 与 `README.md` 打成**中性 tar.gz**（AppImage 尚未做，待用户拍板；`.deb` 见下节）：
 
 ```text
 dist/kore-panel-0.1.0-linux-x86_64.tar.gz
@@ -136,6 +137,35 @@ xdg-mime query default x-scheme-handler/kore-panel
 ```
 
 浏览器 / 主壳里的 `kore-panel://` 链接会由 OS 拉起已安装的 GUI。**当前 GUI 尚未解析 URL 参数**（深链参数处理是 GUI 后续切片），带参数启动会报「未知参数」；`Exec` 的 `%u` 已为后续接线预留。
+
+### Debian / Ubuntu 安装包（`make deb`）
+
+`packaging/deb/` 维护 deb 元数据（`DEBIAN/control.in`）与维护脚本（`postinst` / `prerm` / `postrm`）。`make deb` 先构建 GUI，再组装 staging 并用 `dpkg-deb --build --root-owner-group` 生成：
+
+```text
+dist/kore-panel_0.1.0_amd64.deb
+dist/kore-panel_0.1.0_amd64.deb.sha256
+```
+
+安装布局：
+
+| 文件 | 落点 |
+| --- | --- |
+| 可执行文件 | `/usr/bin/kore-panel` |
+| 菜单条目 + URL scheme 声明 | `/usr/share/applications/kore-panel.desktop` |
+| 图标 | `/usr/share/icons/hicolor/scalable/apps/kore-panel.svg` |
+| 版权 / 说明 | `/usr/share/doc/kore-panel/{copyright,README}` |
+
+`postinst` 刷新桌面数据库与图标缓存（`update-desktop-database` / `gtk-update-icon-cache`），并关联 `kore-panel://`；`prerm` / `postrm` 做反向清理。所有维护脚本幂等，工具缺失或失败都不阻断 dpkg。
+
+```bash
+sudo dpkg -i dist/kore-panel_0.1.0_amd64.deb
+xdg-mime query default x-scheme-handler/kore-panel   # kore-panel.desktop
+kore-panel --render-frame /tmp/frame.png
+sudo dpkg -r kore-panel
+```
+
+打包是确定性的：staging 全量 mtime / mode 归一 + `SOURCE_DATE_EPOCH` + `dpkg-deb -Zxz`；同一源码连跑两次 sha256 一致。
 
 ## 目录
 

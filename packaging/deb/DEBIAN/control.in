@@ -1,0 +1,15 @@
+Package: kore-panel
+Version: @VERSION@
+Architecture: amd64
+Maintainer: pengtang1024 <pengtang1024@users.noreply.github.com>
+Installed-Size: @INSTALLED_SIZE@
+Depends: libc6, libgcc-s1, libfontconfig1, libfreetype6, libexpat1, libwayland-client0, libxkbcommon0
+Recommends: fonts-noto-cjk, desktop-file-utils, xdg-utils
+Section: admin
+Priority: optional
+Homepage: https://github.com/kore-pl/kore
+Description: kore 桌面管理面板（kore desktop management panel）
+ 连接并管理 kore 服务器：插件、商店、监控、日志与健康检查。
+ 桌面端是 Slint + Wayland 的轻量原生 GUI，支持 kore-panel:// URL scheme。
+ Connect to and manage kore servers: plugins, store, monitoring, logs and
+ health. Lightweight native Slint + Wayland GUI with kore-panel:// URL scheme.

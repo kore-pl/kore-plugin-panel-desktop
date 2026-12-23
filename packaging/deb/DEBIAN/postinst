@@ -1,0 +1,29 @@
+#!/bin/sh
+# kore-panel 安装后脚本：刷新桌面/图标缓存，关联 kore-panel:// URL scheme。
+# 约定：幂等；每一步都尽力而为，任何失败都不阻断 dpkg（始终 exit 0）。
+set -u
+
+refresh_caches() {
+  if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database -q /usr/share/applications 2>/dev/null || true
+  fi
+  if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+    gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor 2>/dev/null || true
+  fi
+}
+
+register_scheme() {
+  # 系统级关联来自 .desktop 的 MimeType 声明 + update-desktop-database 生成的
+  # mimeinfo.cache；用户级默认只在普通用户身份下写（root 下会落到 /root，无意义）。
+  if [ "$(id -u)" -ne 0 ] && command -v xdg-mime >/dev/null 2>&1; then
+    xdg-mime default kore-panel.desktop x-scheme-handler/kore-panel 2>/dev/null || true
+  fi
+}
+
+case "${1:-}" in
+  configure)
+    refresh_caches
+    register_scheme
+    ;;
+esac
+exit 0

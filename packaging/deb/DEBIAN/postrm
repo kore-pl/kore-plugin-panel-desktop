@@ -1,0 +1,16 @@
+#!/bin/sh
+# kore-panel 卸载后脚本：文件已删除，刷新桌面/图标缓存，清掉 scheme 关联缓存。
+# 幂等；失败不阻断 dpkg。
+set -u
+
+case "${1:-}" in
+  remove|purge)
+    if command -v update-desktop-database >/dev/null 2>&1; then
+      update-desktop-database -q /usr/share/applications 2>/dev/null || true
+    fi
+    if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+      gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor 2>/dev/null || true
+    fi
+    ;;
+esac
+exit 0

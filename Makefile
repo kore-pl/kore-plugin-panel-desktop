@@ -1,4 +1,4 @@
-# kore-plugin-panel-desktop 构建入口：build / dist / check / race / clean。
+# kore-plugin-panel-desktop 构建入口：build / dist / check / package / deb / race / clean。
 #
 # 位级可复现（dist）：同一源码在任意干净 clone、任意 umask 下重打包，sha256 必须一致。
 # 手段：条目固定 + 全量归一（排序 / mtime / owner / group / mode）+ gzip -9n。
@@ -13,7 +13,7 @@ PACKAGE := $(DIST)/$(ID)-$(VERSION).tar.gz
 # 默认 GOWORK=off 隔离开发者本地 go.work；VM / 跨仓联调可显式传 GOWORK=<abs path>。
 GOWORK ?= off
 
-.PHONY: build dist check package race clean
+.PHONY: build dist check package deb gui-build race clean
 
 # 静态构建：G-16 兼容性基线（CGO_ENABLED=0 + GOWORK 隔离 + GOAMD64=v1 + trimpath + -s -w）。
 build:
@@ -41,9 +41,11 @@ GUI_PKG_NAME := kore-panel-$(GUI_VERSION)-$(GUI_PLATFORM)
 GUI_STAGE := $(DIST)/$(GUI_PKG_NAME)
 PACKAGE_EPOCH ?= 1700000000
 
-package:
+gui-build:
 	@echo "== 构建桌面 GUI（$(GUI_DIR)，release，版本 $(GUI_VERSION)）=="
 	cd $(GUI_DIR) && cargo build --release --locked
+
+package: gui-build
 	@test -x $(GUI_BIN) || { echo "缺少 GUI 二进制：$(GUI_BIN)"; exit 1; }
 	@echo "== 暂存分发包内容 =="
 	rm -rf $(GUI_STAGE) && mkdir -p $(GUI_STAGE)
@@ -63,6 +65,46 @@ package:
 	@cat $(GUI_STAGE).tar.gz.sha256
 	@ls -l $(GUI_STAGE).tar.gz
 	rm -rf $(GUI_STAGE)
+
+# ---- Debian/Ubuntu .deb 安装包（packaging/deb/）----
+# 版本取 gui/Cargo.toml；产物 dist/kore-panel_<版本>_amd64.deb + .sha256。
+# 可复现：staging 全量 mtime/mode 归一 + SOURCE_DATE_EPOCH + dpkg-deb -Zxz（单线程定级）。
+# Depends 按 GUI 实际动态库核对（VM 内 ldd + dpkg -S，见 packaging/deb/DEBIAN/control.in）。
+DEB_ARCH := amd64
+DEB_STAGE := $(DIST)/deb/kore-panel
+DEB_FILE := $(DIST)/kore-panel_$(GUI_VERSION)_$(DEB_ARCH).deb
+DEB_EPOCH ?= 1700000000
+
+deb: gui-build
+	@test -x $(GUI_BIN) || { echo "缺少 GUI 二进制：$(GUI_BIN)"; exit 1; }
+	@echo "== 组装 deb staging（$(DEB_STAGE)）=="
+	mkdir -p $(DIST)
+	rm -rf $(DIST)/deb && mkdir -p $(DEB_STAGE)/DEBIAN
+	install -D -m 755 $(GUI_BIN) $(DEB_STAGE)/usr/bin/kore-panel
+	install -D -m 644 packaging/kore-panel.desktop $(DEB_STAGE)/usr/share/applications/kore-panel.desktop
+	install -D -m 644 packaging/kore-panel.svg $(DEB_STAGE)/usr/share/icons/hicolor/scalable/apps/kore-panel.svg
+	install -D -m 644 packaging/deb/copyright $(DEB_STAGE)/usr/share/doc/kore-panel/copyright
+	install -D -m 644 README.md $(DEB_STAGE)/usr/share/doc/kore-panel/README
+	install -m 755 packaging/deb/DEBIAN/postinst $(DEB_STAGE)/DEBIAN/postinst
+	install -m 755 packaging/deb/DEBIAN/prerm $(DEB_STAGE)/DEBIAN/prerm
+	install -m 755 packaging/deb/DEBIAN/postrm $(DEB_STAGE)/DEBIAN/postrm
+	@echo "== 生成 DEBIAN/control =="
+	@installed_size=$$(find $(DEB_STAGE)/usr -type f -printf '%s\n' | awk '{s+=$$1} END {print int((s+1023)/1024)}'); \
+	sed -e 's|@VERSION@|$(GUI_VERSION)|' -e "s|@INSTALLED_SIZE@|$$installed_size|" \
+	    packaging/deb/DEBIAN/control.in > $(DEB_STAGE)/DEBIAN/control
+	chmod 644 $(DEB_STAGE)/DEBIAN/control
+	@echo "== 归一 mtime / mode（确定性）=="
+	find $(DEB_STAGE) -type d -exec chmod 755 {} +
+	find $(DEB_STAGE) -type f -exec chmod 644 {} +
+	chmod 755 $(DEB_STAGE)/usr/bin/kore-panel $(DEB_STAGE)/DEBIAN/postinst $(DEB_STAGE)/DEBIAN/prerm $(DEB_STAGE)/DEBIAN/postrm
+	find $(DEB_STAGE) -exec touch -h -d @$(DEB_EPOCH) {} +
+	@echo "== dpkg-deb 构建（SOURCE_DATE_EPOCH=$(DEB_EPOCH)，xz，root:root）=="
+	SOURCE_DATE_EPOCH=$(DEB_EPOCH) dpkg-deb --build --root-owner-group -Zxz -z6 $(DEB_STAGE) $(DEB_FILE)
+	cd $(DIST) && sha256sum $(notdir $(DEB_FILE)) > $(notdir $(DEB_FILE)).sha256
+	@echo "== 产物 =="
+	@cat $(DEB_FILE).sha256
+	@ls -l $(DEB_FILE)
+	rm -rf $(DIST)/deb
 
 clean:
 	rm -rf bin dist

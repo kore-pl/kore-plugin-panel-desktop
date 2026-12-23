@@ -1,0 +1,24 @@
+#!/bin/sh
+# kore-panel 卸载前脚本：解除当前用户对 kore-panel:// 的默认关联。
+# 只删精确匹配 kore-panel.desktop 的那一行，保留用户其它关联；幂等且不阻断 dpkg。
+set -u
+
+remove_user_scheme() {
+  [ "$(id -u)" -eq 0 ] && return 0
+  command -v xdg-mime >/dev/null 2>&1 || return 0
+  [ "$(xdg-mime query default x-scheme-handler/kore-panel 2>/dev/null)" = "kore-panel.desktop" ] || return 0
+
+  for mimeapps in "${XDG_CONFIG_HOME:-$HOME/.config}/mimeapps.list" \
+                   "${XDG_DATA_HOME:-$HOME/.local/share}/applications/mimeapps.list"; do
+    [ -f "$mimeapps" ] || continue
+    grep -qxF 'x-scheme-handler/kore-panel=kore-panel.desktop' "$mimeapps" || continue
+    sed -i '\|^x-scheme-handler/kore-panel=kore-panel.desktop$|d' "$mimeapps" 2>/dev/null || true
+  done
+}
+
+case "${1:-}" in
+  remove|upgrade|deconfigure)
+    remove_user_scheme
+    ;;
+esac
+exit 0
