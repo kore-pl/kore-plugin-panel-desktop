@@ -13,7 +13,7 @@ PACKAGE := $(DIST)/$(ID)-$(VERSION).tar.gz
 # 默认 GOWORK=off 隔离开发者本地 go.work；VM / 跨仓联调可显式传 GOWORK=<abs path>。
 GOWORK ?= off
 
-.PHONY: build dist check package deb gui-build race clean
+.PHONY: build dist check package deb appimage gui-build race clean
 
 # 静态构建：G-16 兼容性基线（CGO_ENABLED=0 + GOWORK 隔离 + GOAMD64=v1 + trimpath + -s -w）。
 build:
@@ -105,6 +105,19 @@ deb: gui-build
 	@cat $(DEB_FILE).sha256
 	@ls -l $(DEB_FILE)
 	rm -rf $(DIST)/deb
+
+# ---- AppImage 单文件分发（packaging/appimage/）----
+# 版本取 gui/Cargo.toml；产物 dist/kore-panel-<版本>-<架构>.AppImage + .sha256。
+# appimagetool 由构建脚本临时下载，不 vendor 进仓；无 FUSE 时自动用 --appimage-extract-and-run。
+APPIMAGE_ARCH ?= x86_64
+APPIMAGE_FILE := $(DIST)/kore-panel-$(GUI_VERSION)-$(APPIMAGE_ARCH).AppImage
+
+appimage: gui-build
+	APPIMAGE_ARCH=$(APPIMAGE_ARCH) bash packaging/appimage/build.sh
+	cd $(DIST) && sha256sum $(notdir $(APPIMAGE_FILE)) > $(notdir $(APPIMAGE_FILE)).sha256
+	@echo "== 产物 =="
+	@cat $(APPIMAGE_FILE).sha256
+	@ls -l $(APPIMAGE_FILE)
 
 clean:
 	rm -rf bin dist

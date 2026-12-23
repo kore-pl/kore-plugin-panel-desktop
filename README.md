@@ -71,6 +71,7 @@
 | `make dist` | 打包 `dist/panel-desktop-0.1.0.tar.gz` + `.sha256`；包内首条目 `info.json`，含 `manifest.json` / `bin/panel-desktop` / `contract/` / `SHA256SUMS` |
 | `make package` | 构建 `gui/`（`cargo build --release --locked`）并打包桌面 GUI：`dist/kore-panel-<版本>-<平台>.tar.gz` + `.sha256` |
 | `make deb` | 构建 `gui/` 并生成 Debian/Ubuntu 安装包：`dist/kore-panel_<版本>_amd64.deb` + `.sha256`（需 `dpkg-deb`） |
+| `make appimage` | 构建 `gui/` 并生成单文件 AppImage：`dist/kore-panel-<版本>-x86_64.AppImage` + `.sha256`（appimagetool 临时下载，不 vendor） |
 | `make clean` | 删除 `bin/` / `dist/` / `go.work.sum` |
 
 `make dist` 位级可复现：条目固定、mtime / owner / group / mode 归一、`gzip -9n`；同一源码连跑两次 sha256 必须一致。
@@ -80,7 +81,7 @@
 
 ## 桌面 GUI 分发与安装（`packaging/`）
 
-`make package` 先在 `gui/` 里 `cargo build --release --locked`，再把 GUI 二进制、桌面条目、图标、安装/卸载脚本、`LICENSE` 与 `README.md` 打成**中性 tar.gz**（AppImage 尚未做，待用户拍板；`.deb` 见下节）：
+`make package` 先在 `gui/` 里 `cargo build --release --locked`，再把 GUI 二进制、桌面条目、图标、安装/卸载脚本、`LICENSE` 与 `README.md` 打成**中性 tar.gz**（`.deb` / AppImage 见下两节）：
 
 ```text
 dist/kore-panel-0.1.0-linux-x86_64.tar.gz
@@ -167,6 +168,42 @@ sudo dpkg -r kore-panel
 
 打包是确定性的：staging 全量 mtime / mode 归一 + `SOURCE_DATE_EPOCH` + `dpkg-deb -Zxz`；同一源码连跑两次 sha256 一致。
 
+### 单文件 AppImage（`make appimage`）
+
+`packaging/appimage/` 维护 AppRun 入口与构建脚本。`make appimage` 先构建 GUI，再组装临时 AppDir，并用 `appimagetool` 生成单文件产物（appimagetool 只在构建时下载到临时目录，**不 vendor 进仓**）：
+
+```text
+dist/kore-panel-0.1.0-x86_64.AppImage
+dist/kore-panel-0.1.0-x86_64.AppImage.sha256
+```
+
+AppDir 结构：
+
+```text
+AppDir/
+├── AppRun                                  # 入口：exec usr/bin/kore-panel "$@"
+├── kore-panel.desktop                      # 桌面条目（根，AppImage 规范要求）
+├── kore-panel.svg                          # 图标（根）
+├── kore-panel.png                          # 图标 PNG（.DirIcon 规范要求 PNG）
+├── .DirIcon -> kore-panel.png
+└── usr/
+    ├── bin/kore-panel                      # GUI 二进制
+    └── share/
+        ├── applications/kore-panel.desktop
+        └── icons/hicolor/scalable/apps/kore-panel.svg
+```
+
+使用（单文件、免安装、任意发行版可执行）：
+
+```bash
+chmod +x dist/kore-panel-0.1.0-x86_64.AppImage
+./dist/kore-panel-0.1.0-x86_64.AppImage                      # 直接运行（需要 FUSE）
+APPIMAGE_EXTRACT_AND_RUN=1 ./dist/kore-panel-0.1.0-x86_64.AppImage   # 无 FUSE 的机器
+./dist/kore-panel-0.1.0-x86_64.AppImage --appimage-extract  # 解包检查 squashfs-root/
+```
+
+`appimagetool` 默认从 GitHub releases 的 `continuous` 通道下载，可用 `APPIMAGETOOL=/path` 指向已有副本（离线 / 受限网络）；它还会下载 type2 runtime，可用 `APPIMAGE_RUNTIME_FILE=/path/runtime-x86_64` 复用已下载的 runtime。可复现性：AppDir 条目 mtime 归一 + `mksquashfs -all-time` 固定，同一 appimagetool / runtime 下连跑两次 sha256 一致（已验证）；换 appimagetool 版本不保证一致。
+
 ## 目录
 
 ```text
@@ -176,7 +213,7 @@ kore-plugin-panel-desktop/
 ├── contract.go                                  # go:embed 契约 + 显式模型 + 子集/哈希
 ├── config.go / logger.go                        # 运行期配置与日志（stderr）
 ├── contract/panel-ui/v1/                        # kore 契约的 vendor 副本（只读）
-├── packaging/                                   # 桌面 GUI 分发：desktop 条目 / 图标 / 安装卸载脚本
+├── packaging/                                   # 桌面 GUI 分发：desktop 条目 / 图标 / 安装卸载脚本 / deb / AppImage
 ├── scripts/package.sh                           # 确定性打包（make dist 调用）
 ├── info.json / manifest.json                    # 安装期声明 / 握手内嵌清单
 ├── Makefile                                     # build / dist / check / package / race / clean
