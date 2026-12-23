@@ -187,6 +187,21 @@ impl AuthService {
         self.client.base_url()
     }
 
+    /// 供同 crate 的页面模块复用 HTTP 客户端（cookie jar / CSRF 全在客户端内）。
+    pub(crate) fn http(&mut self) -> &mut ApiClient {
+        &mut self.client
+    }
+
+    /// 克隆一个独立客户端（相同 origin 与 cookie 快照），供页面读取在独立线程执行。
+    /// 不复制会话存储与验证码挑战：分叉只用于只读请求。
+    pub(crate) fn fork(&self) -> Self {
+        Self {
+            client: self.client.fork(),
+            store: None,
+            captcha_id: None,
+        }
+    }
+
     /// 读入当前会话是否仍有效（`GET /api/v1/system/info`）。
     pub fn probe_session(&mut self) -> Result<Value, ApiError> {
         self.client.get(SYSTEM_INFO_PATH)

@@ -2,6 +2,62 @@
 //
 // 约定：这里只放跨组件共享的动态状态；静态设计令牌在 tokens.slint，
 // 文案键的最终真源是 kore/spec/panel-ui/v1/messages/。
+// 列表一律用显式 struct 数组（不用字符串拼接的伪表格），Rust 侧填充后 Slint 只读渲染。
+
+// 已安装插件的一行（GET /api/v1/plugins）。
+export struct PluginRow {
+    id: string,
+    name: string,
+    version: string,
+    latest: string,
+    state: string,
+    lifecycle: string,
+    depth: string,
+    enabled: bool,
+    pid: int,
+    restarts: int,
+    crashes: int,
+    update: bool,
+    privileged: bool,
+}
+
+// 商店索引的一条（GET /api/v1/store/plugins）。
+export struct StoreRow {
+    id: string,
+    name: string,
+    version: string,
+    depth: string,
+    lifecycle: string,
+    size: string,
+    installed: bool,
+    installed-version: string,
+    update: bool,
+}
+
+// 预设元数据（GET /api/v1/store/presets）。
+export struct PresetRow {
+    id: string,
+    name: string,
+    description: string,
+    count: int,
+    out-of-box: bool,
+}
+
+// 日志来源（logs.sources）。
+export struct LogSourceRow {
+    name: string,
+    file: string,
+    kind: string,
+    readable: bool,
+    size: string,
+}
+
+// 一行日志（logs.tail）。
+export struct LogLineRow {
+    text: string,
+    time: string,
+    level: string,
+}
 
 export global PanelState {
     // ---- 登录 / 会话 ----
@@ -17,6 +73,13 @@ export global PanelState {
     in-out property <string> server-label: "http://127.0.0.1:8787";
     in-out property <string> account-label: "admin";
     in-out property <string> contract-summary: "未校验";
+
+    // ---- 通用确认对话框（启用/停用、商店安装、退出登录）----
+    in-out property <bool> confirm-open: false;
+    in-out property <string> confirm-title: "";
+    in-out property <string> confirm-body: "";
+    in-out property <string> confirm-accept: "确认";
+    in-out property <bool> confirm-danger: false;
 
     // ---- 概览页真实数据 ----
     in-out property <bool> overview-loading: false;
@@ -35,4 +98,97 @@ export global PanelState {
     in-out property <float> disk-ratio: 0.0;
     in-out property <string> load-text: "—";
     in-out property <float> load-ratio: 0.0;
+
+    // ---- 插件页 ----
+    in-out property <[PluginRow]> plugin-rows: [];
+    in-out property <bool> plugins-loading: false;
+    in-out property <string> plugins-error: "";
+    in-out property <string> plugins-notice: "";
+    in-out property <bool> plugins-notice-bad: false;
+    in-out property <string> plugins-filter: "";
+    in-out property <string> plugins-summary: "";
+    in-out property <bool> plugin-detail-visible: false;
+    in-out property <string> plugin-detail-id: "";
+    in-out property <string> plugin-detail-name: "";
+    in-out property <string> plugin-detail-version: "";
+    in-out property <string> plugin-detail-state: "";
+    in-out property <string> plugin-detail-desired: "";
+    in-out property <string> plugin-detail-lifecycle: "";
+    in-out property <string> plugin-detail-depth: "";
+    in-out property <string> plugin-detail-pid: "";
+    in-out property <string> plugin-detail-restarts: "";
+    in-out property <string> plugin-detail-crashes: "";
+    in-out property <string> plugin-detail-capabilities: "";
+    in-out property <string> plugin-detail-granted: "";
+    in-out property <string> plugin-detail-root: "";
+    in-out property <bool> plugin-detail-enabled: false;
+
+    // ---- 商店页 ----
+    in-out property <[StoreRow]> store-rows: [];
+    in-out property <[PresetRow]> preset-rows: [];
+    in-out property <bool> store-loading: false;
+    in-out property <string> store-error: "";
+    in-out property <string> store-notice: "";
+    in-out property <bool> store-notice-bad: false;
+    in-out property <string> store-filter: "";
+    in-out property <string> store-summary: "";
+    in-out property <bool> store-installing: false;
+    in-out property <string> store-progress: "";
+
+    // ---- 监控页 ----
+    in-out property <bool> monitor-loading: false;
+    in-out property <string> monitor-error: "";
+    in-out property <string> monitor-note: "";
+    in-out property <string> monitor-cpu-text: "—";
+    in-out property <float> monitor-cpu-ratio: 0.0;
+    in-out property <string> monitor-mem-text: "—";
+    in-out property <string> monitor-mem-detail: "—";
+    in-out property <float> monitor-mem-ratio: 0.0;
+    in-out property <string> monitor-disk-text: "—";
+    in-out property <string> monitor-disk-detail: "—";
+    in-out property <float> monitor-disk-ratio: 0.0;
+    in-out property <string> monitor-load-text: "—";
+    in-out property <string> monitor-load-detail: "";
+    in-out property <string> monitor-uptime-text: "—";
+    in-out property <string> monitor-cpu-path: "";
+    in-out property <string> monitor-mem-path: "";
+    in-out property <int> monitor-history-points: 0;
+
+    // ---- 日志页 ----
+    in-out property <[LogSourceRow]> log-sources: [];
+    in-out property <[LogLineRow]> log-rows: [];
+    in-out property <string> logs-selected: "";
+    in-out property <bool> logs-loading: false;
+    in-out property <string> logs-error: "";
+    in-out property <string> logs-meta: "";
+    in-out property <string> logs-keyword: "";
+    in-out property <int> logs-limit: 200;
+    in-out property <bool> logs-plugin-missing: false;
+    in-out property <string> logs-summary: "";
+
+    // ---- 设置页 ----
+    in-out property <bool> settings-loading: false;
+    in-out property <string> settings-error: "";
+    in-out property <bool> session-authenticated: false;
+    in-out property <string> session-expires: "—";
+    in-out property <bool> password-busy: false;
+    in-out property <string> password-error: "";
+    in-out property <string> password-notice: "";
+    in-out property <string> about-version: "0.1.0";
+
+    // ---- 健康页 ----
+    in-out property <bool> health-loading: false;
+    in-out property <string> health-error: "";
+    in-out property <string> health-version: "—";
+    in-out property <string> health-os: "—";
+    in-out property <string> health-kernel: "—";
+    in-out property <string> health-cgroup: "—";
+    in-out property <string> health-security: "—";
+    in-out property <string> health-fs: "—";
+    in-out property <string> health-demotion: "—";
+    in-out property <string> health-demotion-reason: "";
+    in-out property <string> health-supervisor: "—";
+    in-out property <string> health-plugins: "—";
+    in-out property <string> health-paths: "";
+    in-out property <string> health-warnings: "";
 }

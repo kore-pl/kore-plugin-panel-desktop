@@ -18,6 +18,21 @@ export component AppWindow inherits Window {
     callback login-requested(string, string, string, string, string);
     callback logout-requested();
     callback overview-retry();
+    // 页面生命周期：切页请求数据、页内刷新、跨页跳转。
+    callback page-requested(int);
+    callback page-refresh(int);
+    callback navigate(int);
+    // 写操作与页面内动作。
+    callback plugin-selected(string);
+    callback plugin-toggle(string, bool);
+    callback store-install(string, string);
+    callback logs-source-selected(string, int, string);
+    callback filter-changed(int, string);
+    callback logs-tail(string, int, string);
+    callback password-submit(string, string, string);
+    callback theme-changed(bool);
+    callback confirm-accepted();
+    callback confirm-cancelled();
 
     title: "kore 桌面面板";
     preferred-width: 1180px;
@@ -38,9 +53,27 @@ export component AppWindow inherits Window {
         }
         if root.logged-in: MainShell {
             current: root.current-page;
-            selected(index) => { root.current-page = index; }
+            selected(index) => {
+                root.current-page = index;
+                root.page-requested(index);
+            }
+            page-refresh(page) => { root.page-refresh(page); }
+            navigate(page) => {
+                root.current-page = page;
+                root.navigate(page);
+            }
+            filter-changed(page, text) => { root.filter-changed(page, text); }
+            plugin-selected(id) => { root.plugin-selected(id); }
+            plugin-toggle(id, enable) => { root.plugin-toggle(id, enable); }
+            store-install(id, version) => { root.store-install(id, version); }
+            logs-source-selected(name, lines, keyword) => { root.logs-source-selected(name, lines, keyword); }
+            logs-tail(name, lines, keyword) => { root.logs-tail(name, lines, keyword); }
+            password-submit(user, current, next) => { root.password-submit(user, current, next); }
+            theme-changed(dark) => { root.theme-changed(dark); }
             logout => { root.logout-requested(); }
             overview-retry => { root.overview-retry(); }
+            confirm-accepted => { root.confirm-accepted(); }
+            confirm-cancelled => { root.confirm-cancelled(); }
         }
     }
 }

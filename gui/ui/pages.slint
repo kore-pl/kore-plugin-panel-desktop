@@ -1,12 +1,20 @@
 import { Tokens } from "tokens.slint";
-import { PanelState } from "state.slint";
-import { GhostButton, Icon, IconKind, SkeletonLine } from "components.slint";
+import { PanelState, LogLineRow, LogSourceRow, PluginRow, StoreRow } from "state.slint";
+import {
+    Field,
+    GhostButton,
+    Icon,
+    IconKind,
+    PrimaryButton,
+    SkeletonLine,
+} from "components.slint";
 import { ScrollView } from "std-widgets.slint";
 
 export enum StateKind {
     loading,
     empty,
     error,
+    denied,
 }
 
 component PageHeader inherits VerticalLayout {
@@ -35,6 +43,8 @@ component PageScaffold inherits Rectangle {
     background: transparent;
     ScrollView {
         VerticalLayout {
+            // 内容宽度跟随页面视口：否则页面只有最宽子元素的宽度（1180 宽窗下内容缩成一条）。
+            width: root.width;
             padding: root.compact ? Tokens.space4 : Tokens.space6;
             spacing: Tokens.space4;
             alignment: start;
@@ -115,9 +125,9 @@ component StateCard inherits Rectangle {
                 border-radius: 18px;
                 background: Tokens.bg2;
                 Icon {
-                    kind: root.kind == StateKind.error ? IconKind.alert : IconKind.check;
+                    kind: root.kind == StateKind.empty ? IconKind.check : IconKind.alert;
                     size: 18px;
-                    color: root.kind == StateKind.error ? Tokens.danger : Tokens.text2;
+                    color: root.kind == StateKind.error || root.kind == StateKind.denied ? Tokens.danger : Tokens.text2;
                     x: 9px;
                     y: 9px;
                 }
@@ -157,11 +167,13 @@ component SectionCard inherits Rectangle {
     VerticalLayout {
         padding: Tokens.space4;
         spacing: Tokens.space3;
-        Text {
+        if root.title != "": Text {
             text: root.title;
             font-size: Tokens.font13;
             font-weight: 600;
             color: Tokens.text2;
+            overflow: elide;
+            min-width: 0px;
         }
         @children
     }
@@ -170,6 +182,7 @@ component SectionCard inherits Rectangle {
 component SearchField inherits Rectangle {
     in-out property <string> text;
     in property <string> placeholder: "搜索";
+    callback edited(string);
 
     height: 32px;
     border-radius: Tokens.radiusControl;
@@ -202,6 +215,7 @@ component SearchField inherits Rectangle {
             color: Tokens.text1;
             single-line: true;
             vertical-alignment: center;
+            edited => { root.edited(input.text); }
         }
     }
 }
@@ -209,17 +223,49 @@ component SearchField inherits Rectangle {
 component Chip inherits Rectangle {
     in property <string> label;
     in property <bool> active: false;
+    callback clicked();
 
-    width: 56px;
+    width: max(44px, label-text.preferred-width + 20px);
     height: 26px;
     border-radius: 13px;
     background: root.active ? Tokens.bg2 : transparent;
     border-width: 1px;
-    border-color: root.active ? Tokens.border1 : transparent;
-    Text {
+    border-color: root.active ? Tokens.border1 : Tokens.border2;
+    label-text := Text {
         text: root.label;
         font-size: Tokens.font12;
         color: root.active ? Tokens.text1 : Tokens.text2;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export enum BadgeKind {
+    neutral,
+    ok,
+    warn,
+    bad,
+}
+
+component Badge inherits Rectangle {
+    in property <string> label;
+    in property <BadgeKind> kind: BadgeKind.neutral;
+    width: max(40px, badge-text.preferred-width + 14px);
+    height: 20px;
+    border-radius: 10px;
+    background: kind == BadgeKind.ok ? Tokens.success
+        : kind == BadgeKind.warn ? Tokens.warning
+        : kind == BadgeKind.bad ? Tokens.danger
+        : Tokens.bg2;
+    opacity: kind == BadgeKind.neutral ? 1.0 : 0.9;
+    badge-text := Text {
+        text: root.label;
+        font-size: 11px;
+        color: kind == BadgeKind.neutral ? Tokens.text2 : Tokens.onPrimary;
         horizontal-alignment: center;
         vertical-alignment: center;
     }
@@ -291,103 +337,29 @@ component StatsGrid inherits Rectangle {
     }
 }
 
-component MetricsGrid inherits Rectangle {
-    in property <bool> wide: false;
-    height: wide ? 96px : 204px;
-
-    if wide: HorizontalLayout {
-        spacing: Tokens.space3;
-        MetricCard { horizontal-stretch: 1; label: "CPU"; unit: "占用率"; value-text: PanelState.cpu-text; progress: PanelState.cpu-ratio; }
-        MetricCard { horizontal-stretch: 1; label: "内存"; unit: "主进程 RSS"; value-text: PanelState.memory-text; }
-        MetricCard { horizontal-stretch: 1; label: "磁盘"; unit: "已用 / 总量"; value-text: PanelState.disk-text; progress: PanelState.disk-ratio; }
-        MetricCard { horizontal-stretch: 1; label: "负载"; unit: "1 分钟"; value-text: PanelState.load-text; progress: PanelState.load-ratio; }
-    }
-    if !wide: VerticalLayout {
-        spacing: Tokens.space3;
-        HorizontalLayout {
-            spacing: Tokens.space3;
-            MetricCard { horizontal-stretch: 1; label: "CPU"; unit: "占用率"; value-text: PanelState.cpu-text; progress: PanelState.cpu-ratio; }
-            MetricCard { horizontal-stretch: 1; label: "内存"; unit: "主进程 RSS"; value-text: PanelState.memory-text; }
-        }
-        HorizontalLayout {
-            spacing: Tokens.space3;
-            MetricCard { horizontal-stretch: 1; label: "磁盘"; unit: "已用 / 总量"; value-text: PanelState.disk-text; progress: PanelState.disk-ratio; }
-            MetricCard { horizontal-stretch: 1; label: "负载"; unit: "1 分钟"; value-text: PanelState.load-text; progress: PanelState.load-ratio; }
-        }
-    }
-}
-
-component StoreSkeleton inherits Rectangle {
-    border-radius: Tokens.radiusContainer;
-    background: Tokens.bg1;
-    border-width: 1px;
-    border-color: Tokens.border2;
-    VerticalLayout {
-        padding: Tokens.space4;
-        spacing: Tokens.space2;
-        HorizontalLayout {
-            spacing: Tokens.space2;
-            Rectangle {
-                width: 28px;
-                height: 28px;
-                border-radius: Tokens.radiusControl;
-                background: Tokens.bg2;
-            }
-            SkeletonLine { width: 90px; }
-        }
-        SkeletonLine { width: 70%; }
-        SkeletonLine { width: 45%; }
-    }
-}
-
-component StoreGrid inherits Rectangle {
-    in property <bool> wide: false;
-    height: wide ? 120px : 384px;
-
-    if wide: HorizontalLayout {
-        spacing: Tokens.space3;
-        StoreSkeleton { width: (parent.width - Tokens.space3 * 2) / 3; }
-        StoreSkeleton { width: (parent.width - Tokens.space3 * 2) / 3; }
-        StoreSkeleton { width: (parent.width - Tokens.space3 * 2) / 3; }
-    }
-    if !wide: VerticalLayout {
-        spacing: Tokens.space3;
-        StoreSkeleton {}
-        StoreSkeleton {}
-        StoreSkeleton {}
-    }
-}
-
-component HealthRow inherits Rectangle {
+// 只读键值行。
+component DetailRow inherits Rectangle {
     in property <string> label;
-    in property <string> status;
+    in property <string> value;
 
-    height: 44px;
-    Rectangle {
-        y: parent.height - 1px;
-        height: 1px;
-        background: Tokens.border2;
-    }
+    height: 30px;
     HorizontalLayout {
         spacing: Tokens.space2;
         Text {
             text: root.label;
             font-size: Tokens.font13;
+            color: Tokens.text2;
+            vertical-alignment: center;
+        }
+        Text {
+            text: root.value;
+            horizontal-stretch: 1;
+            horizontal-alignment: right;
+            font-size: Tokens.font13;
             color: Tokens.text1;
             vertical-alignment: center;
-            horizontal-stretch: 1;
-        }
-        Text {
-            text: root.status;
-            font-size: Tokens.font12;
-            color: Tokens.text3;
-            vertical-alignment: center;
-        }
-        Text {
-            text: "—";
-            font-size: Tokens.font12;
-            color: Tokens.text3;
-            vertical-alignment: center;
+            overflow: elide;
+            min-width: 0px;
         }
     }
 }
@@ -416,32 +388,9 @@ component ThemeOption inherits Rectangle {
     }
 }
 
-// 只读键值行：概览页的系统信息。
-component DetailRow inherits Rectangle {
-    in property <string> label;
-    in property <string> value;
-
-    height: 30px;
-    HorizontalLayout {
-        spacing: Tokens.space2;
-        Text {
-            text: root.label;
-            font-size: Tokens.font13;
-            color: Tokens.text2;
-            vertical-alignment: center;
-        }
-        Text {
-            text: root.value;
-            horizontal-stretch: 1;
-            horizontal-alignment: right;
-            font-size: Tokens.font13;
-            color: Tokens.text1;
-            vertical-alignment: center;
-            overflow: elide;
-            min-width: 0px;
-        }
-    }
-}
+// ---------------------------------------------------------------------------
+// 概览
+// ---------------------------------------------------------------------------
 
 export component OverviewPage inherits PageScaffold {
     title: "概览";
@@ -491,75 +440,533 @@ export component OverviewPage inherits PageScaffold {
     }
 }
 
+// ---------------------------------------------------------------------------
+// 插件
+// ---------------------------------------------------------------------------
+
+component PluginCard inherits Rectangle {
+    in property <PluginRow> data;
+    in property <bool> selected: false;
+    callback clicked();
+
+    height: 74px;
+    border-radius: Tokens.radiusContainer;
+    background: selected ? Tokens.bg2 : Tokens.bg1;
+    border-width: 1px;
+    border-color: selected ? Tokens.primary : Tokens.border2;
+
+    VerticalLayout {
+        padding: Tokens.space3;
+        spacing: 4px;
+        HorizontalLayout {
+            spacing: Tokens.space2;
+            Text {
+                text: data.name;
+                font-size: Tokens.font14;
+                font-weight: 600;
+                color: Tokens.text1;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+                overflow: elide;
+                min-width: 0px;
+            }
+            Badge {
+                label: data.enabled ? "已启用" : "已停用";
+                kind: data.enabled ? BadgeKind.ok : BadgeKind.neutral;
+            }
+            if data.update: Badge { label: "可升级"; kind: BadgeKind.warn; }
+        }
+        Text {
+            text: "\{data.id} · v\{data.version} · \{data.state} · \{data.lifecycle} · \{data.depth}";
+            font-size: Tokens.font12;
+            color: Tokens.text3;
+            overflow: elide;
+            min-width: 0px;
+        }
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
 export component PluginsPage inherits PageScaffold {
     title: "插件";
     subtitle: "已安装插件、启用状态与详情";
+    callback refresh();
+    callback plugin-selected(string);
+    callback toggle(string, bool);
+    callback navigate(int);
+    callback filter-changed(string);
 
     HorizontalLayout {
         spacing: Tokens.space2;
-        SearchField { horizontal-stretch: 1; placeholder: "搜索插件"; }
-        GhostButton { label: "刷新"; }
+        SearchField {
+            horizontal-stretch: 1;
+            placeholder: "按名称或 id 过滤";
+            text <=> PanelState.plugins-filter;
+            edited(text) => { root.filter-changed(text); }
+        }
+        GhostButton { label: "刷新"; clicked => { root.refresh(); } }
     }
-    StateCard {
+
+    if PanelState.plugins-loading: StateCard {
+        kind: StateKind.loading;
+        title: "正在加载插件";
+        description: "正在读取 GET /api/v1/plugins。";
+    }
+    if !PanelState.plugins-loading && PanelState.plugins-error != "": StateCard {
+        kind: StateKind.error;
+        title: "插件列表加载失败";
+        description: PanelState.plugins-error;
+        action-label: "重试";
+        action => { root.refresh(); }
+    }
+    if !PanelState.plugins-loading && PanelState.plugins-error == "" && PanelState.plugin-rows.length == 0: StateCard {
         kind: StateKind.empty;
-        title: "还没有插件数据";
-        description: "连接服务器后在此查看与管理已安装插件。";
-        action-label: "刷新";
+        title: PanelState.plugins-filter == "" ? "还没有安装插件" : "没有匹配的插件";
+        description: PanelState.plugins-filter == "" ? "服务器上还没有已安装插件；可以先去商店安装。" : "换个关键词试试，或清空过滤条件。";
+        action-label: PanelState.plugins-filter == "" ? "去商店" : "刷新";
+        action => {
+            if PanelState.plugins-filter == "" {
+                root.navigate(2);
+            } else {
+                root.refresh();
+            }
+        }
     }
-    SectionCard {
-        title: "占位列表";
+    if !PanelState.plugins-loading && PanelState.plugins-error == "" && PanelState.plugin-rows.length > 0: SectionCard {
+        title: PanelState.plugins-summary;
         VerticalLayout {
-            spacing: Tokens.space3;
-            SkeletonLine { width: 60%; }
-            SkeletonLine { width: 82%; }
-            SkeletonLine { width: 45%; }
+            spacing: Tokens.space2;
+            for item in PanelState.plugin-rows: PluginCard {
+                data: item;
+                clicked => { root.plugin-selected(item.id); }
+            }
+        }
+    }
+    if PanelState.plugins-notice != "": Text {
+        text: PanelState.plugins-notice;
+        font-size: Tokens.font12;
+        color: PanelState.plugins-notice-bad ? Tokens.danger : Tokens.success;
+        wrap: word-wrap;
+    }
+
+    if PanelState.plugin-detail-visible: SectionCard {
+        title: "插件详情（只读）";
+        HorizontalLayout {
+            spacing: Tokens.space2;
+            Text {
+                text: PanelState.plugin-detail-name;
+                font-size: Tokens.font15;
+                font-weight: 600;
+                color: Tokens.text1;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+                overflow: elide;
+                min-width: 0px;
+            }
+            Badge {
+                label: PanelState.plugin-detail-enabled ? "已启用" : "已停用";
+                kind: PanelState.plugin-detail-enabled ? BadgeKind.ok : BadgeKind.neutral;
+            }
+        }
+        VerticalLayout {
+            spacing: Tokens.space1;
+            DetailRow { label: "插件 id"; value: PanelState.plugin-detail-id; }
+            DetailRow { label: "版本"; value: PanelState.plugin-detail-version; }
+            DetailRow { label: "运行状态"; value: PanelState.plugin-detail-state; }
+            DetailRow { label: "期望状态"; value: PanelState.plugin-detail-desired; }
+            DetailRow { label: "生命周期"; value: PanelState.plugin-detail-lifecycle; }
+            DetailRow { label: "深度等级"; value: PanelState.plugin-detail-depth; }
+            DetailRow { label: "进程号"; value: PanelState.plugin-detail-pid; }
+            DetailRow { label: "重启 / 崩溃"; value: "\{PanelState.plugin-detail-restarts} / \{PanelState.plugin-detail-crashes}"; }
+            DetailRow { label: "声明能力"; value: PanelState.plugin-detail-capabilities; }
+            DetailRow { label: "已授予能力"; value: PanelState.plugin-detail-granted; }
+            DetailRow { label: "提权动作"; value: PanelState.plugin-detail-root; }
+        }
+        HorizontalLayout {
+            spacing: Tokens.space2;
+            PrimaryButton {
+                label: PanelState.plugin-detail-enabled ? "停用插件" : "启用插件";
+                clicked => {
+                    root.toggle(PanelState.plugin-detail-id, !PanelState.plugin-detail-enabled);
+                }
+            }
+            GhostButton {
+                label: "关闭";
+                clicked => { PanelState.plugin-detail-visible = false; }
+            }
+        }
+        Text {
+            text: "启用或停用会改变服务器上的插件进程，操作前会再次确认。";
+            font-size: Tokens.font12;
+            color: Tokens.text3;
+            wrap: word-wrap;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 商店
+// ---------------------------------------------------------------------------
+
+component StoreCard inherits Rectangle {
+    in property <StoreRow> data;
+    callback install();
+
+    height: 96px;
+    border-radius: Tokens.radiusContainer;
+    background: Tokens.bg1;
+    border-width: 1px;
+    border-color: Tokens.border2;
+
+    VerticalLayout {
+        padding: Tokens.space3;
+        spacing: 4px;
+        HorizontalLayout {
+            spacing: Tokens.space2;
+            Text {
+                text: data.name;
+                font-size: Tokens.font14;
+                font-weight: 600;
+                color: Tokens.text1;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+                overflow: elide;
+                min-width: 0px;
+            }
+            if data.installed: Badge { label: "已安装"; kind: BadgeKind.ok; }
+            if data.update: Badge { label: "可升级"; kind: BadgeKind.warn; }
+        }
+        Text {
+            text: "\{data.id} · v\{data.version} · \{data.depth} · \{data.lifecycle} · \{data.size}";
+            font-size: Tokens.font12;
+            color: Tokens.text3;
+            overflow: elide;
+            min-width: 0px;
+        }
+        HorizontalLayout {
+            spacing: Tokens.space2;
+            Text {
+                text: data.installed ? "已安装 v\{data.installed-version}" : "尚未安装";
+                font-size: Tokens.font12;
+                color: data.installed ? Tokens.text2 : Tokens.text3;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            GhostButton {
+                label: data.installed ? (data.update ? "升级" : "重新安装") : "安装";
+                enabled: !PanelState.store-installing;
+                clicked => { root.install(); }
+            }
         }
     }
 }
 
 export component StorePage inherits PageScaffold {
     title: "商店";
-    subtitle: "浏览、安装与升级插件";
-    property <bool> wide: self.width >= 720px;
+    subtitle: "浏览、安装与升级插件（安装需确认）";
+    callback refresh();
+    callback install(string, string);
+    callback navigate(int);
+    callback filter-changed(string);
 
     HorizontalLayout {
         spacing: Tokens.space2;
-        SearchField { horizontal-stretch: 1; placeholder: "搜索商店"; }
-        GhostButton { label: "刷新索引"; }
+        SearchField {
+            horizontal-stretch: 1;
+            placeholder: "按名称或 id 过滤商店";
+            text <=> PanelState.store-filter;
+            edited(text) => { root.filter-changed(text); }
+        }
+        GhostButton { label: "刷新索引"; clicked => { root.refresh(); } }
     }
-    StateCard {
+
+    if PanelState.store-loading: StateCard {
         kind: StateKind.loading;
         title: "正在加载商店";
-        description: "连接服务器后从 /api/v1/store/plugins 读取索引。";
+        description: "正在读取 /api/v1/store/plugins 与 /api/v1/store/presets。";
     }
-    StoreGrid { wide: root.wide; }
+    if !PanelState.store-loading && PanelState.store-error != "": StateCard {
+        kind: StateKind.error;
+        title: "商店加载失败";
+        description: PanelState.store-error;
+        action-label: "重试";
+        action => { root.refresh(); }
+    }
+    if !PanelState.store-loading && PanelState.store-error == "" && PanelState.store-rows.length == 0: StateCard {
+        kind: StateKind.empty;
+        title: PanelState.store-filter == "" ? "商店索引为空" : "没有匹配的插件";
+        description: PanelState.store-filter == "" ? "本地索引没有可安装插件；确认 kore-plugins 索引已配置并刷新。" : "换个关键词试试。";
+        action-label: "刷新索引";
+        action => { root.refresh(); }
+    }
+    if PanelState.store-installing: SectionCard {
+        title: "正在安装";
+        VerticalLayout {
+            spacing: Tokens.space2;
+            Text {
+                text: PanelState.store-progress;
+                font-size: Tokens.font13;
+                color: Tokens.text1;
+                wrap: word-wrap;
+            }
+            ProgressTrack { value: 0.6; }
+            Text {
+                text: "安装请求在后台线程执行；进度接口不可用时以同步安装结果为准。";
+                font-size: Tokens.font12;
+                color: Tokens.text3;
+                wrap: word-wrap;
+            }
+        }
+    }
+    if PanelState.store-notice != "": SectionCard {
+        title: "安装结果";
+        Text {
+            text: PanelState.store-notice;
+            font-size: Tokens.font13;
+            color: PanelState.store-notice-bad ? Tokens.danger : Tokens.text1;
+            wrap: word-wrap;
+        }
+    }
+    if !PanelState.store-loading && PanelState.store-error == "" && PanelState.store-rows.length > 0: SectionCard {
+        title: PanelState.store-summary;
+        VerticalLayout {
+            spacing: Tokens.space2;
+            for item in PanelState.store-rows: StoreCard {
+                data: item;
+                install => { root.install(item.id, item.version); }
+            }
+        }
+    }
+
+    if PanelState.preset-rows.length > 0: SectionCard {
+        title: "预设方案";
+        VerticalLayout {
+            spacing: Tokens.space2;
+            for preset in PanelState.preset-rows: Rectangle {
+                VerticalLayout {
+                    spacing: 2px;
+                    HorizontalLayout {
+                        spacing: Tokens.space2;
+                        Text {
+                            text: preset.name;
+                            font-size: Tokens.font13;
+                            font-weight: 600;
+                            color: Tokens.text1;
+                            horizontal-stretch: 1;
+                        }
+                        if preset.out-of-box: Badge { label: "开箱可用"; kind: BadgeKind.ok; }
+                        Text { text: "\{preset.count} 个插件"; font-size: Tokens.font12; color: Tokens.text3; }
+                    }
+                    preset-text := Text {
+                        text: preset.description;
+                        font-size: Tokens.font12;
+                        color: Tokens.text2;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+        }
+    }
+
+}
+
+// ---------------------------------------------------------------------------
+// 监控
+// ---------------------------------------------------------------------------
+
+component MiniChart inherits Rectangle {
+    in property <string> path;
+    in property <color> line-color: Tokens.primary;
+    in property <string> placeholder;
+
+    height: 120px;
+    border-radius: Tokens.radiusControl;
+    border-width: 1px;
+    border-color: Tokens.border1;
+    background: Tokens.bg0;
+
+    Rectangle { y: 30px; height: 1px; background: Tokens.border2; }
+    Rectangle { y: 60px; height: 1px; background: Tokens.border2; }
+    Rectangle { y: 90px; height: 1px; background: Tokens.border2; }
+    if root.path == "": Text {
+        text: root.placeholder;
+        font-size: Tokens.font12;
+        color: Tokens.text3;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    if root.path != "": Path {
+        x: Tokens.space2;
+        y: Tokens.space2;
+        width: parent.width - Tokens.space2 * 2;
+        height: parent.height - Tokens.space2 * 2;
+        viewbox-width: 100;
+        viewbox-height: 40;
+        commands: root.path;
+        stroke: root.line-color;
+        stroke-width: 1.5px;
+        fill: transparent;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+    }
 }
 
 export component MonitorPage inherits PageScaffold {
     title: "监控";
-    subtitle: "CPU、内存、磁盘与网络的只读指标";
+    subtitle: "CPU、内存、磁盘与负载的只读指标";
+    callback refresh();
     property <bool> wide: self.width >= 720px;
 
-    MetricsGrid { wide: root.wide; }
-    SectionCard {
-        title: "趋势";
-        Rectangle {
-            height: 180px;
-            border-radius: Tokens.radiusControl;
-            border-width: 1px;
-            border-color: Tokens.border1;
-            background: Tokens.bg0;
-            Rectangle { y: 36px; height: 1px; background: Tokens.border2; }
-            Rectangle { y: 72px; height: 1px; background: Tokens.border2; }
-            Rectangle { y: 108px; height: 1px; background: Tokens.border2; }
-            Rectangle { y: 144px; height: 1px; background: Tokens.border2; }
-            Text {
-                text: "等待监控数据";
-                font-size: Tokens.font13;
-                color: Tokens.text3;
-                horizontal-alignment: center;
-                vertical-alignment: center;
+    HorizontalLayout {
+        spacing: Tokens.space2;
+        Text {
+            text: PanelState.monitor-note;
+            font-size: Tokens.font12;
+            color: Tokens.text3;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+            min-width: 0px;
+        }
+        GhostButton { label: "刷新"; clicked => { root.refresh(); } }
+    }
+
+    if PanelState.monitor-loading: StateCard {
+        kind: StateKind.loading;
+        title: "正在采样";
+        description: "GET /api/v1/system/metrics + invoke monitor.system。";
+    }
+    if !PanelState.monitor-loading && PanelState.monitor-error != "": StateCard {
+        kind: StateKind.error;
+        title: "监控数据不可用";
+        description: PanelState.monitor-error;
+        action-label: "重试";
+        action => { root.refresh(); }
+    }
+    if !PanelState.monitor-loading && PanelState.monitor-error == "": VerticalLayout {
+        width: parent.width - (root.compact ? Tokens.space4 : Tokens.space6) * 2;
+        spacing: Tokens.space3;
+        if root.wide: HorizontalLayout {
+            spacing: Tokens.space3;
+            MetricCard { horizontal-stretch: 1; label: "CPU"; unit: "占用率"; value-text: PanelState.monitor-cpu-text; progress: PanelState.monitor-cpu-ratio; }
+            MetricCard { horizontal-stretch: 1; label: "内存"; unit: "占用率"; value-text: PanelState.monitor-mem-text; progress: PanelState.monitor-mem-ratio; }
+            MetricCard { horizontal-stretch: 1; label: "磁盘"; unit: "根分区"; value-text: PanelState.monitor-disk-text; progress: PanelState.monitor-disk-ratio; }
+            MetricCard { horizontal-stretch: 1; label: "负载"; unit: "1 分钟"; value-text: PanelState.monitor-load-text; progress: 0.0; }
+        }
+        if !root.wide: VerticalLayout {
+            spacing: Tokens.space3;
+            HorizontalLayout {
+                spacing: Tokens.space3;
+                MetricCard { horizontal-stretch: 1; label: "CPU"; unit: "占用率"; value-text: PanelState.monitor-cpu-text; progress: PanelState.monitor-cpu-ratio; }
+                MetricCard { horizontal-stretch: 1; label: "内存"; unit: "占用率"; value-text: PanelState.monitor-mem-text; progress: PanelState.monitor-mem-ratio; }
             }
+            HorizontalLayout {
+                spacing: Tokens.space3;
+                MetricCard { horizontal-stretch: 1; label: "磁盘"; unit: "根分区"; value-text: PanelState.monitor-disk-text; progress: PanelState.monitor-disk-ratio; }
+                MetricCard { horizontal-stretch: 1; label: "负载"; unit: "1 分钟"; value-text: PanelState.monitor-load-text; progress: 0.0; }
+            }
+        }
+        SectionCard {
+            title: "趋势（\{PanelState.monitor-history-points} 个采样点，上限 60）";
+            VerticalLayout {
+                spacing: Tokens.space2;
+                Text { text: "CPU 使用率 %"; font-size: Tokens.font12; color: Tokens.text2; }
+                MiniChart {
+                    path: PanelState.monitor-cpu-path;
+                    line-color: Tokens.primary;
+                    placeholder: "监控插件未提供历史曲线：点刷新重新采样。";
+                }
+                Text { text: "内存使用率 %"; font-size: Tokens.font12; color: Tokens.text2; }
+                MiniChart {
+                    path: PanelState.monitor-mem-path;
+                    line-color: Tokens.termCyan;
+                    placeholder: "监控插件未提供历史曲线。";
+                }
+            }
+        }
+        SectionCard {
+            title: "实时读数";
+            VerticalLayout {
+                spacing: Tokens.space1;
+                DetailRow { label: "内存明细"; value: PanelState.monitor-mem-detail; }
+                DetailRow { label: "磁盘明细"; value: PanelState.monitor-disk-detail; }
+                DetailRow { label: "负载（1/5/15 分钟）"; value: PanelState.monitor-load-detail; }
+                DetailRow { label: "开机时长"; value: PanelState.monitor-uptime-text; }
+                DetailRow { label: "数据来源"; value: PanelState.monitor-note; }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 日志
+// ---------------------------------------------------------------------------
+
+component SourceRow inherits Rectangle {
+    in property <LogSourceRow> data;
+    in property <bool> selected: false;
+    callback clicked();
+
+    height: 44px;
+    border-radius: Tokens.radiusControl;
+    background: selected ? Tokens.bg2 : transparent;
+    border-width: 1px;
+    border-color: selected ? Tokens.border1 : transparent;
+
+    VerticalLayout {
+        padding-left: Tokens.space2;
+        padding-right: Tokens.space2;
+        spacing: 0px;
+        alignment: center;
+        HorizontalLayout {
+            spacing: Tokens.space1;
+            Text {
+                text: data.name;
+                font-size: Tokens.font13;
+                font-weight: 600;
+                color: Tokens.text1;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+                overflow: elide;
+                min-width: 0px;
+            }
+            Badge {
+                label: data.readable ? "可读" : "不可读";
+                kind: data.readable ? BadgeKind.ok : BadgeKind.bad;
+            }
+        }
+        Text {
+            text: "\{data.kind} · \{data.file} · \{data.size}";
+            font-size: 11px;
+            color: Tokens.text3;
+            overflow: elide;
+            min-width: 0px;
+        }
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+component LogLineView inherits Rectangle {
+    in property <LogLineRow> data;
+    VerticalLayout {
+        padding-left: Tokens.space2;
+        padding-right: Tokens.space2;
+        spacing: 0px;
+        line-text := Text {
+            text: "\{data.time}  \{data.text}";
+            font-size: 11px;
+            color: data.level == "error" ? Tokens.danger
+                : data.level == "warn" ? Tokens.warning
+                : data.level == "info" ? Tokens.text1
+                : Tokens.text2;
+            wrap: word-wrap;
+            font-family: "monospace";
         }
     }
 }
@@ -567,29 +974,188 @@ export component MonitorPage inherits PageScaffold {
 export component LogsPage inherits PageScaffold {
     title: "日志";
     subtitle: "运行日志与审计记录（只读、可筛选）";
+    callback source-selected(string, int, string);
+    callback tail(string, int, string);
+    callback navigate(int);
+    callback refresh();
 
-    HorizontalLayout {
-        spacing: Tokens.space2;
-        SearchField { horizontal-stretch: 1; placeholder: "搜索日志"; }
-        GhostButton { label: "筛选"; }
-    }
-    HorizontalLayout {
-        spacing: Tokens.space2;
-        Chip { label: "全部"; active: true; }
-        Chip { label: "信息"; }
-        Chip { label: "警告"; }
-        Chip { label: "错误"; }
-    }
-    StateCard {
+    if PanelState.logs-plugin-missing: StateCard {
         kind: StateKind.empty;
-        title: "暂无日志";
-        description: "连接服务器后从 logs 插件拉取日志与审计记录。";
+        title: "日志插件未安装或未启用";
+        description: "本页需要 logs 插件。请在插件页安装并启用 logs，或到 Web 面板查看内核日志。";
+        action-label: "去插件页";
+        action => { root.navigate(1); }
+    }
+    if !PanelState.logs-plugin-missing: VerticalLayout {
+        // 嵌套布局不会被 cross-axis stretch 拉伸，显式扣掉左右内边距。
+        width: parent.width - (root.compact ? Tokens.space4 : Tokens.space6) * 2;
+        spacing: Tokens.space3;
+        HorizontalLayout {
+            spacing: Tokens.space2;
+            Text {
+                text: PanelState.logs-summary;
+                font-size: Tokens.font12;
+                color: Tokens.text3;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+                overflow: elide;
+                min-width: 0px;
+            }
+            GhostButton { label: "刷新"; clicked => { root.refresh(); } }
+        }
+        if PanelState.log-sources.length > 0: SectionCard {
+            title: "日志来源";
+            VerticalLayout {
+                spacing: 2px;
+                for source in PanelState.log-sources: SourceRow {
+                    data: source;
+                    selected: source.name == PanelState.logs-selected;
+                    clicked => { root.source-selected(source.name, PanelState.logs-limit, PanelState.logs-keyword); }
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: Tokens.space2;
+            SearchField {
+                horizontal-stretch: 1;
+                placeholder: "关键字（服务端过滤）";
+                text <=> PanelState.logs-keyword;
+            }
+            GhostButton {
+                label: "搜索";
+                enabled: PanelState.logs-selected != "";
+                clicked => { root.tail(PanelState.logs-selected, PanelState.logs-limit, PanelState.logs-keyword); }
+            }
+        }
+        HorizontalLayout {
+            spacing: Tokens.space1;
+            Chip {
+                label: "100 行";
+                active: PanelState.logs-limit == 100;
+                clicked => {
+                    PanelState.logs-limit = 100;
+                    root.tail(PanelState.logs-selected, 100, PanelState.logs-keyword);
+                }
+            }
+            Chip {
+                label: "200 行";
+                active: PanelState.logs-limit == 200;
+                clicked => {
+                    PanelState.logs-limit = 200;
+                    root.tail(PanelState.logs-selected, 200, PanelState.logs-keyword);
+                }
+            }
+            Chip {
+                label: "500 行";
+                active: PanelState.logs-limit == 500;
+                clicked => {
+                    PanelState.logs-limit = 500;
+                    root.tail(PanelState.logs-selected, 500, PanelState.logs-keyword);
+                }
+            }
+        }
+
+        if PanelState.logs-loading: StateCard {
+            kind: StateKind.loading;
+            title: "正在读取日志";
+            description: "invoke logs.tail（只读）。";
+        }
+        if !PanelState.logs-loading && PanelState.logs-error != "": StateCard {
+            kind: StateKind.error;
+            title: "日志读取失败";
+            description: PanelState.logs-error;
+            action-label: "重试";
+            action => { root.refresh(); }
+        }
+        if !PanelState.logs-loading && PanelState.logs-error == "" && PanelState.log-rows.length > 0: SectionCard {
+            title: "日志内容";
+            VerticalLayout {
+                spacing: 1px;
+                Text {
+                    text: PanelState.logs-meta;
+                    font-size: 11px;
+                    color: Tokens.text3;
+                    overflow: elide;
+                    min-width: 0px;
+                }
+                for line in PanelState.log-rows: LogLineView { data: line; }
+            }
+        }
+        if !PanelState.logs-loading && PanelState.logs-error == "" && PanelState.log-rows.length == 0 && PanelState.log-sources.length > 0: StateCard {
+            kind: StateKind.empty;
+            title: "该来源没有日志行";
+            description: "可能是来源为空、筛选关键字没有命中，或行数上限太小。";
+            action-label: "清除关键字";
+            action => {
+                PanelState.logs-keyword = "";
+                root.tail(PanelState.logs-selected, PanelState.logs-limit, "");
+            }
+        }
+        if !PanelState.logs-loading && PanelState.logs-error == "" && PanelState.log-sources.length == 0: StateCard {
+            kind: StateKind.empty;
+            title: "没有可用的日志来源";
+            description: "logs 插件已启用，但没有配置来源。请到 Web 面板的日志页配置来源。";
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 设置
+// ---------------------------------------------------------------------------
+
+component PasswordForm inherits VerticalLayout {
+    callback submit(string, string, string);
+    callback logout();
+    property <string> pw-user: PanelState.account-label;
+    property <string> pw-current: "";
+    property <string> pw-new: "";
+
+    spacing: Tokens.space2;
+    Text {
+        text: "修改口令（改完需要用新口令重新登录）";
+        font-size: Tokens.font13;
+        font-weight: 600;
+        color: Tokens.text1;
+    }
+    Field { label: "账号"; text <=> pw-user; placeholder: "admin"; }
+    Field { label: "当前口令"; password: true; text <=> pw-current; placeholder: "当前使用的口令"; }
+    Field { label: "新口令（至少 12 位）"; password: true; text <=> pw-new; placeholder: "新口令"; }
+    HorizontalLayout {
+        spacing: Tokens.space2;
+        PrimaryButton {
+            width: 150px;
+            label: PanelState.password-busy ? "提交中…" : "修改口令";
+            enabled: !PanelState.password-busy;
+            clicked => { root.submit(pw-user, pw-current, pw-new); }
+        }
+        GhostButton {
+            width: 120px;
+            label: "退出登录";
+            enabled: !PanelState.password-busy;
+            clicked => { root.logout(); }
+        }
+    }
+    if PanelState.password-error != "": Text {
+        text: PanelState.password-error;
+        font-size: Tokens.font12;
+        color: Tokens.danger;
+        wrap: word-wrap;
+    }
+    if PanelState.password-notice != "": Text {
+        text: PanelState.password-notice;
+        font-size: Tokens.font12;
+        color: Tokens.success;
+        wrap: word-wrap;
     }
 }
 
 export component SettingsPage inherits PageScaffold {
     title: "设置";
-    subtitle: "外观、服务器与账户";
+    subtitle: "外观、账户与安全、关于";
+    callback password-submit(string, string, string);
+    callback logout();
+    callback theme-changed(bool);
+    callback refresh();
 
     SectionCard {
         title: "外观";
@@ -599,41 +1165,132 @@ export component SettingsPage inherits PageScaffold {
                 horizontal-stretch: 1;
                 spacing: 2px;
                 Text { text: "主题"; font-size: Tokens.font14; color: Tokens.text1; }
-                Text { text: "深色 / 浅色即时切换"; font-size: Tokens.font12; color: Tokens.text2; }
+                Text {
+                    text: "深色 / 浅色即时切换，偏好保存在本机";
+                    font-size: Tokens.font12;
+                    color: Tokens.text2;
+                    wrap: word-wrap;
+                }
             }
             HorizontalLayout {
                 spacing: Tokens.space1;
-                ThemeOption { label: "深色"; active: Tokens.dark; clicked => { Tokens.dark = true; } }
-                ThemeOption { label: "浅色"; active: !Tokens.dark; clicked => { Tokens.dark = false; } }
+                ThemeOption {
+                    label: "深色";
+                    active: Tokens.dark;
+                    clicked => {
+                        Tokens.dark = true;
+                        root.theme-changed(true);
+                    }
+                }
+                ThemeOption {
+                    label: "浅色";
+                    active: !Tokens.dark;
+                    clicked => {
+                        Tokens.dark = false;
+                        root.theme-changed(false);
+                    }
+                }
             }
         }
     }
+
     SectionCard {
-        title: "服务器";
-        HorizontalLayout {
+        title: "账户与安全";
+        if PanelState.settings-loading: HorizontalLayout {
+            SkeletonLine { width: 50%; }
+        }
+        if PanelState.settings-error != "": Text {
+            text: PanelState.settings-error;
+            font-size: Tokens.font13;
+            color: Tokens.danger;
+            wrap: word-wrap;
+        }
+        if !PanelState.settings-loading: VerticalLayout {
+            spacing: Tokens.space2;
+            DetailRow { label: "当前账号"; value: PanelState.account-label; }
+            DetailRow { label: "会话状态"; value: PanelState.session-authenticated ? "已登录" : "未登录 / 已过期"; }
+            DetailRow { label: "会话到期"; value: PanelState.session-expires; }
+            DetailRow { label: "服务器"; value: PanelState.server-label; }
+        }
+
+        Rectangle { height: 1px; background: Tokens.border2; }
+        PasswordForm {
+            submit(user, current, next) => { root.password-submit(user, current, next); }
+            logout => { root.logout(); }
+        }
+    }
+
+    SectionCard {
+        title: "暂不支持（请去 Web 面板）";
+        VerticalLayout {
             spacing: Tokens.space2;
             Text {
-                text: "服务器地址";
+                text: "两项验证（2FA / TOTP）管理与登录会话设备管理在桌面端 v1 子集里没有实现；需要时请在浏览器打开 kore Web 面板的「设置 → 安全」。";
                 font-size: Tokens.font13;
-                color: Tokens.text1;
-                vertical-alignment: center;
-                horizontal-stretch: 1;
+                color: Tokens.text2;
+                wrap: word-wrap;
             }
             Text {
-                text: PanelState.server-label;
+                text: "\{PanelState.server-label} · 桌面端只做子集，未实现项不静默隐藏。";
                 font-size: Tokens.font12;
                 color: Tokens.text3;
-                vertical-alignment: center;
+                wrap: word-wrap;
             }
-            GhostButton { label: "修改"; }
         }
     }
+
     SectionCard {
         title: "关于";
         VerticalLayout {
             spacing: Tokens.space1;
-            Text { text: "kore panel 0.1.0 · 桌面端"; font-size: Tokens.font13; color: Tokens.text1; }
-            Text { text: "UI 契约 panel.ui.v1 · Slint 1.19.1"; font-size: Tokens.font12; color: Tokens.text3; }
+            DetailRow { label: "桌面面板"; value: "kore-panel-desktop \{PanelState.about-version} · Slint 1.19.1"; }
+            DetailRow { label: "UI 契约"; value: PanelState.contract-summary; }
+            DetailRow { label: "内核版本"; value: PanelState.kore-version; }
+            DetailRow { label: "会话存储"; value: "本机 0600 文件（钥匙串未接入）"; }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 健康
+// ---------------------------------------------------------------------------
+
+component HealthRow inherits Rectangle {
+    in property <string> label;
+    in property <string> status;
+    in property <string> detail: "";
+    in property <bool> bad: false;
+
+    height: 44px;
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Tokens.border2;
+    }
+    HorizontalLayout {
+        spacing: Tokens.space2;
+        Text {
+            text: root.label;
+            font-size: Tokens.font13;
+            color: Tokens.text1;
+            vertical-alignment: center;
+            width: 130px;
+        }
+        Text {
+            text: root.status;
+            font-size: Tokens.font12;
+            color: root.bad ? Tokens.danger : Tokens.success;
+            vertical-alignment: center;
+            width: 60px;
+        }
+        Text {
+            text: root.detail;
+            font-size: Tokens.font12;
+            color: Tokens.text3;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+            min-width: 0px;
         }
     }
 }
@@ -641,21 +1298,71 @@ export component SettingsPage inherits PageScaffold {
 export component HealthPage inherits PageScaffold {
     title: "健康";
     subtitle: "系统体检与版本信息（只读）";
+    callback refresh();
 
-    StateCard {
+    HorizontalLayout {
+        spacing: Tokens.space2;
+        Text {
+            text: "GET /api/v1/system/info + GET /api/v1/plugins";
+            font-size: Tokens.font12;
+            color: Tokens.text3;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+            min-width: 0px;
+        }
+        GhostButton { label: "重新检查"; clicked => { root.refresh(); } }
+    }
+
+    if PanelState.health-loading: StateCard {
         kind: StateKind.loading;
         title: "正在检查系统健康";
-        description: "连接服务器后逐项检查内核、插件运行时、磁盘与证书。";
+        description: "读取内核环境探测、降权状态、supervisor 与插件状态。";
     }
-    SectionCard {
-        title: "检查项";
-        VerticalLayout {
-            spacing: 0;
-            HealthRow { label: "内核连接"; status: "待检查"; }
-            HealthRow { label: "插件运行时"; status: "待检查"; }
-            HealthRow { label: "磁盘空间"; status: "待检查"; }
-            HealthRow { label: "证书有效期"; status: "待检查"; }
-            HealthRow { label: "版本更新"; status: "待检查"; }
+    if !PanelState.health-loading && PanelState.health-error != "": StateCard {
+        kind: StateKind.error;
+        title: "健康检查失败";
+        description: PanelState.health-error;
+        action-label: "重试";
+        action => { root.refresh(); }
+    }
+    if !PanelState.health-loading && PanelState.health-error == "": VerticalLayout {
+        spacing: Tokens.space3;
+
+        SectionCard {
+            title: "内核与环境";
+            VerticalLayout {
+                spacing: 0px;
+                HealthRow { label: "内核版本"; status: PanelState.health-version != "—" ? "正常" : "未知"; detail: PanelState.health-version; bad: PanelState.health-version == "—"; }
+                HealthRow { label: "操作系统"; status: "信息"; detail: PanelState.health-os; }
+                HealthRow { label: "内核"; status: "信息"; detail: PanelState.health-kernel; }
+                HealthRow { label: "cgroup"; status: PanelState.health-cgroup == "v2" ? "正常" : "降级"; detail: PanelState.health-cgroup; bad: PanelState.health-cgroup != "v2"; }
+                HealthRow { label: "安全模块"; status: "信息"; detail: PanelState.health-security; }
+                HealthRow { label: "状态目录文件系统"; status: "信息"; detail: PanelState.health-fs; }
+                HealthRow { label: "插件降权"; status: PanelState.health-demotion == "已生效" ? "正常" : "降级"; detail: PanelState.health-demotion-reason; bad: PanelState.health-demotion != "已生效"; }
+                HealthRow { label: "supervisor"; status: "信息"; detail: PanelState.health-supervisor; }
+                HealthRow { label: "插件健康"; status: PanelState.health-plugins == "" ? "未知" : "信息"; detail: PanelState.health-plugins; }
+            }
+        }
+
+        if PanelState.health-warnings != "": SectionCard {
+            title: "环境告警";
+            Text {
+                text: PanelState.health-warnings;
+                font-size: Tokens.font12;
+                color: Tokens.warning;
+                wrap: word-wrap;
+            }
+        }
+
+        SectionCard {
+            title: "运行期路径";
+            Text {
+                text: PanelState.health-paths;
+                font-size: Tokens.font12;
+                color: Tokens.text2;
+                wrap: word-wrap;
+            }
         }
     }
 }

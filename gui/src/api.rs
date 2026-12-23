@@ -211,6 +211,16 @@ impl ApiClient {
         self.cookies.clear();
     }
 
+    /// 克隆连接参数与 cookie 快照；cookie jar 独立，供页面读取在独立线程并发执行
+    /// （并发请求各自吸收 Set-Cookie，不互相覆盖）。
+    pub fn fork(&self) -> Self {
+        Self {
+            base_url: self.base_url.clone(),
+            agent: self.agent.clone(),
+            cookies: self.cookies.clone(),
+        }
+    }
+
     /// GET 一个 JSON 端点。
     pub fn get(&mut self, path: &str) -> Result<Value, ApiError> {
         self.request("GET", path, None, false, DEFAULT_TIMEOUT)

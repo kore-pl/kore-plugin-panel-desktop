@@ -1,6 +1,15 @@
 import { Tokens } from "tokens.slint";
 import { PanelState } from "state.slint";
-import { BrandMark, Icon, IconKind, IconButton, MenuRow, NavItem } from "components.slint";
+import {
+    BrandMark,
+    GhostButton,
+    Icon,
+    IconKind,
+    IconButton,
+    MenuRow,
+    NavItem,
+    PrimaryButton,
+} from "components.slint";
 import {
     HealthPage,
     LogsPage,
@@ -188,7 +197,6 @@ export component Sidebar inherits Rectangle {
             font-size: Tokens.font12;
             color: Tokens.text3;
             horizontal-alignment: center;
-
         }
         if !root.compact: VerticalLayout {
             padding: Tokens.space2;
@@ -202,8 +210,21 @@ export component Sidebar inherits Rectangle {
 export component MainShell inherits Rectangle {
     in property <int> current: 0;
     callback selected(int);
+    callback page-requested(int);
+    callback page-refresh(int);
+    callback navigate(int);
+    callback plugin-selected(string);
+    callback plugin-toggle(string, bool);
+    callback store-install(string, string);
+    callback logs-source-selected(string, int, string);
+    callback filter-changed(int, string);
+    callback logs-tail(string, int, string);
+    callback password-submit(string, string, string);
+    callback theme-changed(bool);
     callback logout();
     callback overview-retry();
+    callback confirm-accepted();
+    callback confirm-cancelled();
 
     property <bool> compact: self.width < 680px;
     property <bool> account-open: false;
@@ -216,7 +237,10 @@ export component MainShell inherits Rectangle {
             compact: root.compact;
             page-title: root.page-titles[root.current];
             server: PanelState.server-label;
-            toggle-theme => { Tokens.dark = !Tokens.dark; }
+            toggle-theme => {
+                Tokens.dark = !Tokens.dark;
+                root.theme-changed(Tokens.dark);
+            }
             toggle-account => { root.account-open = !root.account-open; }
         }
         HorizontalLayout {
@@ -229,15 +253,60 @@ export component MainShell inherits Rectangle {
                 horizontal-stretch: 1;
                 min-width: 0px;
                 if root.current == 0: OverviewPage {
+                    width: parent.width;
+                    height: parent.height;
                     compact: root.compact;
                     retry => { root.overview-retry(); }
                 }
-                if root.current == 1: PluginsPage { compact: root.compact; }
-                if root.current == 2: StorePage { compact: root.compact; }
-                if root.current == 3: MonitorPage { compact: root.compact; }
-                if root.current == 4: LogsPage { compact: root.compact; }
-                if root.current == 5: SettingsPage { compact: root.compact; }
-                if root.current == 6: HealthPage { compact: root.compact; }
+                if root.current == 1: PluginsPage {
+                    width: parent.width;
+                    height: parent.height;
+                    compact: root.compact;
+                    refresh => { root.page-refresh(1); }
+                    plugin-selected(id) => { root.plugin-selected(id); }
+                    toggle(id, enable) => { root.plugin-toggle(id, enable); }
+                    navigate(page) => { root.navigate(page); }
+                    filter-changed(text) => { root.filter-changed(1, text); }
+                }
+                if root.current == 2: StorePage {
+                    width: parent.width;
+                    height: parent.height;
+                    compact: root.compact;
+                    refresh => { root.page-refresh(2); }
+                    install(id, version) => { root.store-install(id, version); }
+                    navigate(page) => { root.navigate(page); }
+                    filter-changed(text) => { root.filter-changed(2, text); }
+                }
+                if root.current == 3: MonitorPage {
+                    width: parent.width;
+                    height: parent.height;
+                    compact: root.compact;
+                    refresh => { root.page-refresh(3); }
+                }
+                if root.current == 4: LogsPage {
+                    width: parent.width;
+                    height: parent.height;
+                    compact: root.compact;
+                    refresh => { root.page-refresh(4); }
+                    source-selected(name, lines, keyword) => { root.logs-source-selected(name, lines, keyword); }
+                    tail(name, lines, keyword) => { root.logs-tail(name, lines, keyword); }
+                    navigate(page) => { root.navigate(page); }
+                }
+                if root.current == 5: SettingsPage {
+                    width: parent.width;
+                    height: parent.height;
+                    compact: root.compact;
+                    refresh => { root.page-refresh(5); }
+                    password-submit(user, current, next) => { root.password-submit(user, current, next); }
+                    logout => { root.logout(); }
+                    theme-changed(dark) => { root.theme-changed(dark); }
+                }
+                if root.current == 6: HealthPage {
+                    width: parent.width;
+                    height: parent.height;
+                    compact: root.compact;
+                    refresh => { root.page-refresh(6); }
+                }
             }
         }
     }
@@ -275,6 +344,58 @@ export component MainShell inherits Rectangle {
                     clicked => {
                         root.account-open = false;
                         root.logout();
+                    }
+                }
+            }
+        }
+    }
+
+    // 通用确认框：写操作（启用/停用、商店安装、退出登录）先确认再执行。
+    if PanelState.confirm-open: Rectangle {
+        background: Tokens.overlay;
+        TouchArea {
+            clicked => { root.confirm-cancelled(); }
+        }
+        confirm-card := Rectangle {
+            width: min(parent.width - Tokens.space4 * 2, 420px);
+            // 固定高度：确认文案都是短句，避免绝对定位元素被布局撑满整窗。
+            height: 232px;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            border-radius: Tokens.radiusContainer;
+            background: Tokens.bg1;
+            border-width: 1px;
+            border-color: Tokens.border1;
+            drop-shadow-color: Tokens.shadowColor;
+            drop-shadow-blur: 24px;
+            drop-shadow-offset-y: 8px;
+
+            VerticalLayout {
+                padding: Tokens.space6;
+                spacing: Tokens.space3;
+                Text {
+                    text: PanelState.confirm-title;
+                    font-size: Tokens.font16;
+                    font-weight: 600;
+                    color: Tokens.text1;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: PanelState.confirm-body;
+                    font-size: Tokens.font13;
+                    color: Tokens.text2;
+                    wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    spacing: Tokens.space2;
+                    alignment: end;
+                    GhostButton {
+                        label: "取消";
+                        clicked => { root.confirm-cancelled(); }
+                    }
+                    PrimaryButton {
+                        label: PanelState.confirm-accept;
+                        clicked => { root.confirm-accepted(); }
                     }
                 }
             }
