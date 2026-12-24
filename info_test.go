@@ -78,7 +78,7 @@ func TestInfoJSONShape(t *testing.T) {
 	if info.Protocol != pluginapi.Protocol {
 		t.Fatalf("protocol = %q，期望 %q", info.Protocol, pluginapi.Protocol)
 	}
-	if info.RequiresKore != ">=0.1.20 <0.2.0" {
+	if info.RequiresKore != ">=0.1.20 <0.3.0" {
 		t.Fatalf("requires_kore = %q", info.RequiresKore)
 	}
 	if info.Lifecycle != "lazy" {

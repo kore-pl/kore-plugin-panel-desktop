@@ -1,9 +1,9 @@
 {
   "id": "panel-desktop",
   "name": "桌面管理面板",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "protocol": "kore.plugin.v1",
-  "requires_kore": ">=0.1.20 <0.2.0",
+  "requires_kore": ">=0.1.20 <0.3.0",
   "lifecycle": "lazy",
   "idle_timeout_s": 300,
   "depth_level": "production",
@@ -31,7 +31,7 @@
     "ops"
   ],
   "presets": [],
-  "size_bytes": 0,
+  "size_bytes": 1483215,
   "requires_root": false,
   "store_visibility": "public"
 }
