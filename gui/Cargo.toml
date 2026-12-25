@@ -18,7 +18,8 @@ slint = { version = "1.19.1", default-features = false, features = [
 # 仅用于 --render-frame 的无显示取证与验证码 PNG 解码。
 png = "0.17"
 # 精简的阻塞 HTTP 客户端（rustls），不引 tokio / reqwest 异步栈。
-ureq = "2.12"
+# native-certs 按 ADR-0081 Q4 从系统信任库加载根证书（不引 openssl / native-tls）。
+ureq = { version = "2.12", features = ["native-certs"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # 验证码是 data:image/png;base64, 形式，只需要标准 base64。
