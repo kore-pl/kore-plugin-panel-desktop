@@ -68,7 +68,7 @@
 | `make build` | 产出 `bin/panel-desktop`（`CGO_ENABLED=0` + `GOWORK=off` + `GOAMD64=v1` + `-trimpath -buildvcs=false -s -w`） |
 | `make check` | gofmt（有输出即失败）→ `go vet` → `go test` → race 段（无 `tests/boundary` 时 SKIP） |
 | `make race` | 只对 `./tests/boundary/...` 跑 `-race`；当前无边界用例 → SKIP |
-| `make dist` | 打包 `dist/panel-desktop-0.1.0.tar.gz` + `.sha256`；包内首条目 `info.json`，含 `manifest.json` / `bin/panel-desktop` / `contract/` / `SHA256SUMS` |
+| `make dist` | 打包 `dist/panel-desktop-0.1.1.tar.gz` + `.sha256`；包内首条目 `info.json`，含 `manifest.json` / `bin/panel-desktop` / `contract/` / `SHA256SUMS` |
 | `make package` | 构建 `gui/`（`cargo build --release --locked`）并打包桌面 GUI：`dist/kore-panel-<版本>-<平台>.tar.gz` + `.sha256` |
 | `make deb` | 构建 `gui/` 并生成 Debian/Ubuntu 安装包：`dist/kore-panel_<版本>_amd64.deb` + `.sha256`（需 `dpkg-deb`） |
 | `make appimage` | 构建 `gui/` 并生成单文件 AppImage：`dist/kore-panel-<版本>-x86_64.AppImage` + `.sha256`（appimagetool 临时下载，不 vendor） |
@@ -242,7 +242,7 @@ kore-plugin-panel-desktop/
 - **行为准则**：[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
 - **兼容性**：`protocol: kore.plugin.v1` · `requires_kore: >=0.1.20 <0.2.0` · `lifecycle: lazy` · 深度等级 `production`。
 - **验证方式**：本地 `make check` 优先（GitHub CI 只手动触发，Gitea CI 按版本 tag 触发；发布前 `make dist` 连跑两次核对 sha 一致）。
-- **发布产物**：`make dist` → `dist/panel-desktop-0.1.0.tar.gz` + `.sha256`（位级可复现，连跑两次 sha 相同）。
+- **发布产物**：`make dist` → `dist/panel-desktop-0.1.1.tar.gz` + `.sha256`（位级可复现，连跑两次 sha 相同）。
 - **相关仓库**：[索引 kore-plugins](https://github.com/kore-pl/kore-plugins) · [协议文档](https://github.com/kore-pl/kore/blob/main/docs/PLUGIN-PROTOCOL.md) · [SDK 指南](https://github.com/kore-pl/kore/blob/main/docs/PLUGIN-SDK.md)
 
 <!-- oss:end -->
